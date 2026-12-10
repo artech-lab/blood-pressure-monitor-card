@@ -15,7 +15,7 @@ error to explain it.
    `git log <last tag>..HEAD` and ask the maintainer to approve it. Then rename it to
    `## [<version>] - <today, YYYY-MM-DD>`, add a new empty `## [Unreleased]` above it, and update the
    links at the bottom (`[Unreleased]` compares `v<version>...HEAD`, `[<version>]` points to the tag).
-3. Bump the version in `dist/blood-pressure-card.js` (`const BPC_VERSION = "<version>";`) and in
+3. Bump the version in `dist/blood-pressure-monitor-card.js` (`const BPC_VERSION = "<version>";`) and in
    `package.json`.
 4. Run `npm run check`, `npm test` (with `TZ=UTC`), the ASCII check from `CLAUDE.md` and, if Playwright is
    installed, `npm run test:e2e`. If the look of the card changed since the last release, run
@@ -29,6 +29,6 @@ error to explain it.
    gh release create v<version> --title "<version>" --notes-file /tmp/notes.md
    ```
 
-8. Wait for the **Release** workflow and check that `blood-pressure-card.js` is attached
+8. Wait for the **Release** workflow and check that `blood-pressure-monitor-card.js` is attached
    (`gh release view v<version> --json assets --jq '.assets[].name'`). HACS offers the update to users
    within a few hours.

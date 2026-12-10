@@ -1,8 +1,8 @@
-# Blood Pressure Card
+# Blood Pressure Monitor Card
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
-[![GitHub release](https://img.shields.io/github/v/release/artech-lab/blood-pressure-card)](https://github.com/artech-lab/blood-pressure-card/releases)
-[![Validate](https://github.com/artech-lab/blood-pressure-card/actions/workflows/validate.yml/badge.svg)](https://github.com/artech-lab/blood-pressure-card/actions/workflows/validate.yml)
+[![GitHub release](https://img.shields.io/github/v/release/artech-lab/blood-pressure-monitor-card)](https://github.com/artech-lab/blood-pressure-monitor-card/releases)
+[![Validate](https://github.com/artech-lab/blood-pressure-monitor-card/actions/workflows/validate.yml/badge.svg)](https://github.com/artech-lab/blood-pressure-monitor-card/actions/workflows/validate.yml)
 [![Licenza: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
 [English](README.md) | **Italiano**
@@ -12,7 +12,7 @@ fasce della linea guida **ESH 2023**, **ESC 2024** o **ACC/AHA 2025**, la catego
 7 giorni e lo storico giornaliero. Aggiungila e trova da sola il tuo misuratore (Withings, Omron, Health
 Connect, ESPHome o qualsiasi altra integrazione): niente helper, niente YAML, nessun riavvio.
 
-<img src="https://raw.githubusercontent.com/artech-lab/blood-pressure-card/main/images/light-it.png" alt="La card con dati dimostrativi, in italiano con il tema chiaro" width="440">
+<img src="https://raw.githubusercontent.com/artech-lab/blood-pressure-monitor-card/main/images/light-it.png" alt="La card con dati dimostrativi, in italiano con il tema chiaro" width="440">
 
 <sub>Immagini realizzate con dati dimostrativi inventati.</sub>
 
@@ -47,28 +47,42 @@ Connect, ESPHome o qualsiasi altra integrazione): niente helper, niente YAML, ne
 
 ### HACS (consigliata)
 
-[![Apri Home Assistant e questo repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=artech-lab&repository=blood-pressure-card&category=plugin)
+[![Apri Home Assistant e questo repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=artech-lab&repository=blood-pressure-monitor-card&category=plugin)
 
-1. In HACS (*Marketplace* da Home Assistant 2026.11) cerca **Blood Pressure Card**. Se non compare,
-   aggiungi `https://github.com/artech-lab/blood-pressure-card` come repository personalizzato di tipo
+1. In HACS (*Marketplace* da Home Assistant 2026.11) cerca **Blood Pressure Monitor Card**. Se non compare,
+   aggiungi `https://github.com/artech-lab/blood-pressure-monitor-card` come repository personalizzato di tipo
    **Dashboard**.
 2. Scaricala. HACS aggiunge da solo la risorsa della plancia.
 3. Ricarica la pagina del browser.
 
 ### Manuale
 
-1. Scarica `blood-pressure-card.js` dall'[ultima release](https://github.com/artech-lab/blood-pressure-card/releases/latest)
+1. Scarica `blood-pressure-monitor-card.js` dall'[ultima release](https://github.com/artech-lab/blood-pressure-monitor-card/releases/latest)
    e copialo in `/config/www/`.
-2. *Impostazioni → Plance → ⋮ → Risorse → Aggiungi risorsa*: URL `/local/blood-pressure-card.js`, tipo
+2. *Impostazioni → Plance → ⋮ → Risorse → Aggiungi risorsa*: URL `/local/blood-pressure-monitor-card.js`, tipo
    **Modulo JavaScript**.
 3. Ricarica la pagina del browser.
 
+### Aggiornamento dalla 1.x (Blood Pressure Card)
+
+La versione 2.0.0 ha cambiato nome alla card, perché in HACS un'altra card ha quello vecchio. Nelle plance
+sostituisci `type: custom:blood-pressure-card` con `type: custom:blood-pressure-monitor-card`; opzioni e
+helper restano uguali.
+
+1. **HACS**: se propone la 2.0.0 come aggiornamento della card, installala. Altrimenti rimuovi la vecchia
+   *Blood Pressure Card*, aggiungi `https://github.com/artech-lab/blood-pressure-monitor-card` come
+   repository personalizzato di tipo **Dashboard** e scaricala. **Installazione manuale**: copia il nuovo file in `/config/www/`, aggiorna l'URL della risorsa e cancella il vecchio file.
+2. **Risorse**: elimina `/hacsfiles/blood-pressure-card/blood-pressure-card.js` se è ancora presente, a meno
+   che tu non usi l'altra card con quel nome.
+3. **Plance**: *Modifica → ⋮ → Editor di configurazione testuale* e cambia il `type` come sopra.
+4. Ricarica la pagina del browser svuotando la cache.
+
 ## Utilizzo
 
-In una plancia: *Modifica → Aggiungi scheda → Blood Pressure Card*. Non serve altro:
+In una plancia: *Modifica → Aggiungi scheda → Blood Pressure Monitor Card*. Non serve altro:
 
 ```yaml
-type: custom:blood-pressure-card
+type: custom:blood-pressure-monitor-card
 ```
 
 Tocca i valori o una fascia per aprire il sensore, il cuore per aprire il sensore del battito. Passa sopra
@@ -216,7 +230,7 @@ chiavi di `en`.
   collegati. Risolvi la causa indicata nel messaggio e premi di nuovo il pulsante: riprende da dove si era
   fermato.
 - **Due copie caricate**: la console del browser avvisa quando la card è caricata due volte (per esempio una
-  risorsa manuale e HACS): tieni solo `/hacsfiles/blood-pressure-card/blood-pressure-card.js`.
+  risorsa manuale e HACS): tieni solo `/hacsfiles/blood-pressure-monitor-card/blood-pressure-monitor-card.js`.
 
 ## Sviluppo
 
@@ -251,5 +265,5 @@ dei rispettivi proprietari; questo progetto non è affiliato a loro.
 
 ## Licenza
 
-Copyright © 2026 The blood-pressure-card contributors. Distribuita con licenza
+Copyright © 2026 The blood-pressure-monitor-card contributors. Distribuita con licenza
 [GNU General Public License v3.0 o successiva](LICENSE).

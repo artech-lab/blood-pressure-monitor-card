@@ -6,6 +6,50 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-10
+
+**The card has a new name: Blood Pressure Card is now Blood Pressure Monitor Card
+(`blood-pressure-monitor-card`).** Dashboards that use it must be updated once by hand: follow the steps
+below. Nothing else changes: same look, same options, same helpers.
+
+### Why
+
+Another card with the same name, [uded/blood-pressure-card](https://github.com/uded/blood-pressure-card), is
+in the HACS default store. The two used the same folder and the same `type`, so they could not be installed
+together.
+
+### How to migrate from 1.x
+
+1. **HACS**: if HACS offers this version as an update of the card, install it. Otherwise remove the old
+   *Blood Pressure Card*, add `https://github.com/artech-lab/blood-pressure-monitor-card` as a custom
+   repository with type **Dashboard** and download it.
+   **Manual installation**: copy `blood-pressure-monitor-card.js` to `/config/www/`, set the URL of the
+   resource to `/local/blood-pressure-monitor-card.js` and delete the old file.
+2. **Resources** (*Settings → Dashboards → ⋮ → Resources*): delete
+   `/hacsfiles/blood-pressure-card/blood-pressure-card.js` if it is still listed, unless you use the other
+   card of that name.
+3. **Dashboards**: in every dashboard open *Edit → ⋮ → Raw configuration editor* (or the YAML file) and
+   change only the `type` of the card, keeping all its options:
+
+   ```yaml
+   # before
+   type: custom:blood-pressure-card
+   # after
+   type: custom:blood-pressure-monitor-card
+   ```
+
+4. Reload the browser page with a cleared cache.
+
+Until step 3 is done, the dashboard can show an error instead of the card (*Custom element doesn't exist:
+blood-pressure-card*). Your readings, the history, the helpers and the automation are kept.
+
+### Changed
+
+- **Breaking**: the `type` is `custom:blood-pressure-monitor-card` (was `custom:blood-pressure-card`), with
+  no alias for the old one.
+- **Breaking**: the file is `blood-pressure-monitor-card.js` and the repository
+  `artech-lab/blood-pressure-monitor-card`.
+
 ## [1.2.0] - 2026-11-21
 
 ### Changed
@@ -61,7 +105,8 @@ First public release.
 - Warning in the browser console when two copies of the card are loaded.
 - Unit tests, browser end-to-end tests, HACS validation and release workflows.
 
-[Unreleased]: https://github.com/artech-lab/blood-pressure-card/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/artech-lab/blood-pressure-card/releases/tag/v1.2.0
-[1.1.0]: https://github.com/artech-lab/blood-pressure-card/releases/tag/v1.1.0
-[1.0.0]: https://github.com/artech-lab/blood-pressure-card/releases/tag/v1.0.0
+[Unreleased]: https://github.com/artech-lab/blood-pressure-monitor-card/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v2.0.0
+[1.2.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v1.2.0
+[1.1.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v1.1.0
+[1.0.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v1.0.0

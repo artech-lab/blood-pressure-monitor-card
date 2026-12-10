@@ -31,7 +31,7 @@ jobs:
       - name: Syntax check
         run: npm run check
       - name: Source is plain ASCII
-        run: "! grep -nP '[^\\x00-\\x7F]' dist/blood-pressure-card.js"
+        run: "! grep -nP '[^\\x00-\\x7F]' dist/blood-pressure-monitor-card.js"
       - name: Unit tests
         run: npm test
         env:

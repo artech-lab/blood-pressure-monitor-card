@@ -1,5 +1,5 @@
 # Every option. All of them are optional.
-type: custom:blood-pressure-card
+type: custom:blood-pressure-monitor-card
 systolic_entity: sensor.monitor_systolic    # default: found automatically
 diastolic_entity: sensor.monitor_diastolic  # default: found automatically
 pulse_entity: sensor.monitor_pulse          # default: found on the same device

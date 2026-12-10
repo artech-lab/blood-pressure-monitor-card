@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
-const CARD = fileURLToPath(new URL("../dist/blood-pressure-card.js", import.meta.url));
+const CARD = fileURLToPath(new URL("../dist/blood-pressure-monitor-card.js", import.meta.url));
 
 const STUBS = `
 <style>body{margin:0;padding:16px;background:#111;font-family:sans-serif;
@@ -98,7 +98,7 @@ window.makeHass = function (lang, opts) {
   };
 };
 window.mountEditor = function (config, hass) {
-  const ed = document.createElement("blood-pressure-card-editor");
+  const ed = document.createElement("blood-pressure-monitor-card-editor");
   ed._hpWait = 1;
   window.__configs = [];
   ed.addEventListener("config-changed", (ev) => { window.__configs.push(ev.detail.config); });
@@ -110,8 +110,8 @@ window.mountEditor = function (config, hass) {
   return ed;
 };
 window.mount = function (config, hass) {
-  const card = document.createElement("blood-pressure-card");
-  card.setConfig(Object.assign({ type: "custom:blood-pressure-card" }, config));
+  const card = document.createElement("blood-pressure-monitor-card");
+  card.setConfig(Object.assign({ type: "custom:blood-pressure-monitor-card" }, config));
   card.addEventListener("hass-more-info", function (ev) { window.__log.more.push(ev.detail.entityId); });
   document.getElementById("host").innerHTML = "";
   document.getElementById("host").appendChild(card);
@@ -303,11 +303,11 @@ console.log("ok - empty state");
 
 // 7. editor: emits a clean configuration
 const cfg = await page.evaluate(async () => {
-  const ed = document.createElement("blood-pressure-card-editor");
+  const ed = document.createElement("blood-pressure-monitor-card-editor");
   let out = null;
   ed.addEventListener("config-changed", (ev) => { out = ev.detail.config; });
   document.getElementById("host").appendChild(ed);
-  ed.setConfig({ type: "custom:blood-pressure-card", sys_entity: "sensor.arm_monitor_systolic" });
+  ed.setConfig({ type: "custom:blood-pressure-monitor-card", sys_entity: "sensor.arm_monitor_systolic" });
   ed.hass = window.makeHass("it");
   await new Promise((r) => setTimeout(r, 50));
   const form = ed.querySelector("ha-form");
@@ -330,7 +330,7 @@ const hp = (sel) => page.evaluate((s) => {
   const el = window.editor.querySelector(s);
   return el ? { text: el.textContent, hidden: el.hidden } : null;
 }, sel);
-await page.evaluate(() => window.mountEditor({ type: "custom:blood-pressure-card", guideline: "esc_2024" },
+await page.evaluate(() => window.mountEditor({ type: "custom:blood-pressure-monitor-card", guideline: "esc_2024" },
   window.makeHass("en", { admin: true })));
 await page.waitForFunction(() => window.editor.querySelector(".bpc-hp button"), null, { timeout: 5000 });
 assert.equal((await hp(".bpc-hp-t")).text, "Helpers for history and automations");
@@ -346,7 +346,7 @@ const r8 = await page.evaluate(() => ({ status: window.editor.querySelector(".bp
   log: window.__log, data: window.editor.querySelector("ha-form").data }));
 assert.match(r8.status, /^Done: 4 created, 0 already present. Save the card/);
 assert.equal(r8.configs.length, 1);
-assert.deepEqual(r8.configs[0], { type: "custom:blood-pressure-card", guideline: "esc_2024",
+assert.deepEqual(r8.configs[0], { type: "custom:blood-pressure-monitor-card", guideline: "esc_2024",
   last_entity: "input_datetime.blood_pressure_last_measurement",
   systolic_today_entity: "sensor.blood_pressure_systolic_today", diastolic_today_entity: "sensor.blood_pressure_diastolic_today" });
 assert.equal(r8.data.last_entity, "input_datetime.blood_pressure_last_measurement", "the form shows the links");
@@ -367,7 +367,7 @@ await page.waitForFunction(() => window.editor.querySelector(".bpc-hp-s.err"), n
 assert.match((await hp(".bpc-hp-s")).text, /^Pick the systolic and diastolic sensors first/);
 assert.deepEqual(await page.evaluate(() => [window.__configs.length, window.__log.api.length, window.__log.ws.length]), [0, 0, 0]);
 // a user who is not an administrator sees no button
-await page.evaluate(() => window.mountEditor({ type: "custom:blood-pressure-card" }, window.makeHass("it")));
+await page.evaluate(() => window.mountEditor({ type: "custom:blood-pressure-monitor-card" }, window.makeHass("it")));
 await page.waitForFunction(() => window.editor.querySelector(".bpc-hp button"), null, { timeout: 5000 });
 assert.equal((await hp(".bpc-hp button")).hidden, true);
 assert.equal((await hp(".bpc-hp-s")).text, "Solo un amministratore pu\u00f2 creare gli helper.");

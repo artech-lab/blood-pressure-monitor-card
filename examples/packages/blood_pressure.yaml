@@ -1,4 +1,4 @@
-# Optional helpers for the Blood Pressure Card, as a YAML package.
+# Optional helpers for the Blood Pressure Monitor Card, as a YAML package.
 #
 # The card works WITHOUT these helpers. They give it an exact and permanent daily
 # history: the long-term statistics of the monitor's sensors carry the last value
@@ -45,7 +45,7 @@ automation:
     description: >-
       Records the date and time of every new blood pressure measurement in
       input_datetime.blood_pressure_last_measurement, which the daily sensors of
-      the Blood Pressure Card use.
+      the Blood Pressure Monitor Card use.
     mode: single
     max_exceeded: silent
     trigger:

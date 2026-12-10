@@ -12,7 +12,7 @@ Speak the maintainer's language. Read `CLAUDE.md` and `PUBLISHING.md` first.
 - `gh auth status`. If not logged in, ask the maintainer to run `! gh auth login` (interactive) and wait.
 - Owner: use `$ARGUMENTS` if given, otherwise `gh api user --jq .login`. Ask the maintainer to confirm it.
   It must be a personal account: HACS does not accept default-store requests from organization accounts.
-- `gh repo view <owner>/blood-pressure-card` must fail (the repository must not exist yet). If it exists,
+- `gh repo view <owner>/blood-pressure-monitor-card` must fail (the repository must not exist yet). If it exists,
   stop and ask what to do.
 - `git config user.name` and `git config user.email` must be set. If not, ask the maintainer for the values
   to use (suggest the GitHub no-reply address `<id>+<login>@users.noreply.github.com`, shown by
@@ -42,10 +42,10 @@ is already a git repository.
 ```bash
 git init -b main            # only if this is not a git repository yet
 git add -A
-git commit -m "Blood Pressure Card 1.0.0"
-gh repo create <owner>/blood-pressure-card --public --source . --remote origin --push \
+git commit -m "Blood Pressure Monitor Card 1.0.0"
+gh repo create <owner>/blood-pressure-monitor-card --public --source . --remote origin --push \
   --description "Home Assistant card for blood pressure monitors: ESH, ESC or ACC/AHA bands, category, pulse, 7-day average and daily history"
-gh repo edit <owner>/blood-pressure-card --enable-issues \
+gh repo edit <owner>/blood-pressure-monitor-card --enable-issues \
   --add-topic home-assistant,hacs,lovelace,lovelace-card,custom-card,dashboard,blood-pressure,hypertension,health,withings
 ```
 
@@ -65,7 +65,7 @@ awk '/^## \[1\.0\.0\]/{f=1;next} /^## \[/{f=0} /^\[/{f=0} f' CHANGELOG.md > /tmp
 gh release create v1.0.0 --title "1.0.0" --notes-file /tmp/notes-1.0.0.md
 ```
 
-Wait for the **Release** workflow and check that `blood-pressure-card.js` is attached:
+Wait for the **Release** workflow and check that `blood-pressure-monitor-card.js` is attached:
 `gh release view v1.0.0 --json assets --jq '.assets[].name'`.
 
 ## 7. Report and HACS default store
@@ -73,15 +73,15 @@ Wait for the **Release** workflow and check that `blood-pressure-card.js` is att
 Give the maintainer:
 
 - the repository URL and the HACS custom-repository link
-  `https://my.home-assistant.io/redirect/hacs_repository/?owner=<owner>&repository=blood-pressure-card&category=plugin`;
+  `https://my.home-assistant.io/redirect/hacs_repository/?owner=<owner>&repository=blood-pressure-monitor-card&category=plugin`;
 - a short test plan for their Home Assistant (step 5 of `PUBLISHING.md`).
 
 Then **ask** whether to open the request for the HACS default store (step 6 of `PUBLISHING.md`). Only after an
 explicit yes:
 
 1. `gh repo fork hacs/default --clone=false`, then clone the fork into a temporary folder **outside** this
-   project and create a branch from `master` (e.g. `add-blood-pressure-card`).
-2. The `plugin` file is a JSON array: add `"<owner>/blood-pressure-card"` keeping the alphabetical order
+   project and create a branch from `master` (e.g. `add-blood-pressure-monitor-card`).
+2. The `plugin` file is a JSON array: add `"<owner>/blood-pressure-monitor-card"` keeping the alphabetical order
    (case-insensitive) and the existing formatting; check that the JSON is still valid.
 3. Commit, push to the fork and open the pull request against `hacs/default` `master` with
    `gh pr create`, filling the repository's pull request template honestly: tick only what is actually

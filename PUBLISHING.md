@@ -42,15 +42,15 @@ and the commands in `.claude/` keep the placeholder only in the instructions).
 
 ## 2. Create the repository
 
-1. On GitHub create a **public** repository named `blood-pressure-card` (without README, license or
+1. On GitHub create a **public** repository named `blood-pressure-monitor-card` (without README, license or
    .gitignore: they are already here).
 2. Upload the files:
 
    ```bash
    git init -b main
    git add .
-   git commit -m "Blood Pressure Card 1.0.0"
-   git remote add origin https://github.com/your-username/blood-pressure-card.git
+   git commit -m "Blood Pressure Monitor Card 1.0.0"
+   git remote add origin https://github.com/your-username/blood-pressure-monitor-card.git
    git push -u origin main
    ```
 
@@ -70,7 +70,7 @@ workflow (Run workflow).
 
 **Releases > Draft a new release**: tag `v1.0.0` (created on publish), title `1.0.0`, the 1.0.0 section of
 `CHANGELOG.md` as notes, then **Publish release** (a full release is needed, a tag alone is not enough). The
-**Release** workflow checks that the tag matches the card version and attaches `blood-pressure-card.js`
+**Release** workflow checks that the tag matches the card version and attaches `blood-pressure-monitor-card.js`
 to the release.
 
 ## 5. Try it on a Home Assistant instance
@@ -78,11 +78,11 @@ to the release.
 1. HACS > ⋮ > Custom repositories > add the repository URL with type **Dashboard**, then download the card.
 2. If the card was already installed by hand on that instance (file in `/local/` or inline resource),
    delete that resource from Settings > Dashboards > Resources: only
-   `/hacsfiles/blood-pressure-card/blood-pressure-card.js` must remain.
-3. Reload the browser clearing the cache and add the card (`type: custom:blood-pressure-card`) with no
+   `/hacsfiles/blood-pressure-monitor-card/blood-pressure-monitor-card.js` must remain.
+3. Reload the browser clearing the cache and add the card (`type: custom:blood-pressure-monitor-card`) with no
    other options: it must find the systolic, diastolic and pulse sensors of the monitor on its own, with
    the history of the last days.
-4. In the browser console (F12) you must see `BLOOD-PRESSURE-CARD v1.0.0` and no warning about duplicate
+4. In the browser console (F12) you must see `BLOOD-PRESSURE-MONITOR-CARD v1.0.0` and no warning about duplicate
    copies.
 5. If the instance used an earlier inline version of the card, its configuration (`sys_entity`,
    `dia_entity`, ...) keeps working: open the visual editor and save once to rename the options.
@@ -103,7 +103,7 @@ Home Assistant 2026.11 is built in as the **Marketplace**. Requirements for incl
 Then:
 
 1. fork [hacs/default](https://github.com/hacs/default) and create a new branch from `master`;
-2. in the `plugin` file add the line `your-username/blood-pressure-card` keeping the alphabetical order;
+2. in the `plugin` file add the line `your-username/blood-pressure-monitor-card` keeping the alphabetical order;
 3. open the pull request filling in the proposed template and wait for the review (and the automated
    checks).
 
@@ -111,7 +111,7 @@ Then:
 
 With Claude Code: `/release X.Y.Z`. By hand:
 
-1. Update `BPC_VERSION` in `dist/blood-pressure-card.js`, `version` in `package.json` and `CHANGELOG.md`
+1. Update `BPC_VERSION` in `dist/blood-pressure-monitor-card.js`, `version` in `package.json` and `CHANGELOG.md`
    (the `Unreleased` section becomes the new version).
 2. `npm test` (and, if you have Playwright, `npm run test:e2e`; `npm run screenshots` if the look changed).
 3. Commit, push and a new release with tag `vX.Y.Z`: HACS will offer the update to users.

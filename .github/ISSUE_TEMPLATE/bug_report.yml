@@ -6,13 +6,13 @@ body:
     attributes:
       value: |
         Thanks for reporting! Before opening the issue, please reload the dashboard with a cleared cache
-        and check the browser console (F12) for lines starting with `BLOOD-PRESSURE-CARD`.
+        and check the browser console (F12) for lines starting with `BLOOD-PRESSURE-MONITOR-CARD`.
         Please do not post your blood pressure readings: demo values are enough to describe a problem.
   - type: input
     id: card_version
     attributes:
       label: Card version
-      description: Printed in the browser console, for example `BLOOD-PRESSURE-CARD v1.0.0`.
+      description: Printed in the browser console, for example `BLOOD-PRESSURE-MONITOR-CARD v1.0.0`.
     validations:
       required: true
   - type: input

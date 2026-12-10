@@ -1,13 +1,13 @@
 {
-  "name": "blood-pressure-card",
-  "version": "1.2.0",
+  "name": "blood-pressure-monitor-card",
+  "version": "2.0.0",
   "description": "Home Assistant dashboard card for blood pressure monitors: guideline bands, category, pulse, 7-day average and daily history.",
   "private": true,
   "license": "GPL-3.0-or-later",
-  "homepage": "https://github.com/artech-lab/blood-pressure-card",
+  "homepage": "https://github.com/artech-lab/blood-pressure-monitor-card",
   "repository": {
     "type": "git",
-    "url": "https://github.com/artech-lab/blood-pressure-card.git"
+    "url": "https://github.com/artech-lab/blood-pressure-monitor-card.git"
   },
   "keywords": [
     "home-assistant",
@@ -19,7 +19,7 @@
     "health"
   ],
   "scripts": {
-    "check": "node --check dist/blood-pressure-card.js",
+    "check": "node --check dist/blood-pressure-monitor-card.js",
     "test": "node --test tests/card.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "screenshots": "node scripts/screenshots.cjs"

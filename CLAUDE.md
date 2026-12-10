@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project: Blood Pressure Card
+## Project: Blood Pressure Monitor Card
 
 Home Assistant dashboard card (Lovelace custom card) for blood pressure monitors of any integration. It is
 distributed through HACS (category `plugin`, shown as "Dashboard"; from Home Assistant 2026.11 HACS is
@@ -29,7 +29,7 @@ The unit tests reach the card's functions only through the `globalThis.__api` li
 `tests/card.test.mjs`: add a new top-level function there before testing it. `tests/e2e.mjs` is a plain
 sequential script (one shared page, plain `assert`), not a test runner, so it cannot run one case alone.
 
-ASCII check (also in CI): `grep -nP '[^\x00-\x7F]' dist/blood-pressure-card.js` must print nothing.
+ASCII check (also in CI): `grep -nP '[^\x00-\x7F]' dist/blood-pressure-monitor-card.js` must print nothing.
 
 Slash commands: `/publish` (first publication on GitHub, release, HACS default store) and
 `/release X.Y.Z` (later versions). Maintainer notes: `PUBLISHING.md`.
@@ -38,7 +38,7 @@ Slash commands: `/publish` (first publication on GitHub, release, HACS default s
 
 | Path | Content |
 | --- | --- |
-| `dist/blood-pressure-card.js` | The whole card: one dependency-free file, no build step. HACS serves it as is |
+| `dist/blood-pressure-monitor-card.js` | The whole card: one dependency-free file, no build step. HACS serves it as is |
 | `tests/card.test.mjs` | Unit tests: the card runs in a `vm` sandbox, top-level functions are tested directly |
 | `tests/e2e.mjs` | Playwright tests with stub `ha-card` / `ha-icon` / `ha-form` and a mocked `hass` (`callWS`) |
 | `scripts/screenshots.cjs` | Builds the README images from a fictional monitor with simulated history and statistics |
@@ -86,7 +86,7 @@ editor schema, CSS, the card class `BloodPressureCard`, one-click helpers (`bpcC
 
 ## Rules
 
-1. `dist/blood-pressure-card.js` is ASCII only. Write non-ASCII characters as `\uXXXX` escapes and run
+1. `dist/blood-pressure-monitor-card.js` is ASCII only. Write non-ASCII characters as `\uXXXX` escapes and run
    the ASCII check after every edit: some tools silently turn escapes into real characters.
 2. Every user-visible string goes into `BPC_I18N`, in **both** `en` and `it`, with the same placeholders
    (`{n}`). Unit tests fail otherwise, including missing editor labels (`ed_<option>`).
@@ -95,7 +95,7 @@ editor schema, CSS, the card class `BloodPressureCard`, one-click helpers (`bpcC
    `bpcEsc()`.
 5. Never put personal data in the repository: no names, e-mails, locations, time zones, real entity ids,
    blood pressure values of a real person or details of a specific Home Assistant instance. Images use
-   fictional demo data only (`npm run screenshots`). Copyright holder: "The blood-pressure-card
+   fictional demo data only (`npm run screenshots`). Copyright holder: "The blood-pressure-monitor-card
    contributors".
 6. Until `/publish` runs, the repository owner is the placeholder `GITHUB_USER`. Do not hardcode another
    owner; `/publish` replaces it everywhere except in `PUBLISHING.md`, `CLAUDE.md` and `.claude/`.
@@ -108,7 +108,7 @@ editor schema, CSS, the card class `BloodPressureCard`, one-click helpers (`bpcC
 
 ## Trying it on a Home Assistant instance
 
-Copy `dist/blood-pressure-card.js` to `/config/www/` and add the resource
-`/local/blood-pressure-card.js?v=N` (type JavaScript module), bumping `N` to bypass caches; or add the
+Copy `dist/blood-pressure-monitor-card.js` to `/config/www/` and add the resource
+`/local/blood-pressure-monitor-card.js?v=N` (type JavaScript module), bumping `N` to bypass caches; or add the
 GitHub repository to HACS as a custom repository of type Dashboard. Remove other copies of the resource
 (including an inline one with the same tag): the console warns about duplicates.

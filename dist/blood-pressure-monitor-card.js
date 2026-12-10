@@ -1,6 +1,6 @@
 /*
- * Blood Pressure Card for Home Assistant
- * https://github.com/artech-lab/blood-pressure-card
+ * Blood Pressure Monitor Card for Home Assistant
+ * https://github.com/artech-lab/blood-pressure-monitor-card
  *
  * A dashboard card for blood pressure monitors: the last reading on the bands
  * of the ESH 2023, ESC 2024 or ACC/AHA 2025 guideline, its category, the pulse,
@@ -12,7 +12,7 @@
  * they are kept, long-term statistics for older days. Optional helpers, created
  * from the visual editor, keep an exact and permanent daily history.
  *
- * Copyright (C) 2026 The blood-pressure-card contributors
+ * Copyright (C) 2026 The blood-pressure-monitor-card contributors
  *
  * This program is free software: you can redistribute it and/or modify it
  * under the terms of the GNU General Public License as published by the Free
@@ -27,10 +27,10 @@
  * The source is plain ASCII: non-ASCII characters are written as \u escapes.
  */
 
-const BPC_VERSION = "1.2.0";
-const BPC_TAG = "blood-pressure-card";
+const BPC_VERSION = "2.0.0";
+const BPC_TAG = "blood-pressure-monitor-card";
 const BPC_EDITOR_TAG = BPC_TAG + "-editor";
-const BPC_REPO_URL = "https://github.com/artech-lab/blood-pressure-card";
+const BPC_REPO_URL = "https://github.com/artech-lab/blood-pressure-monitor-card";
 const BPC_DOT = "\u00b7";
 const BPC_DAY = 86400000;
 const BPC_HOUR = 3600000;
@@ -125,7 +125,7 @@ const BPC_WORDS = {
 
 const BPC_I18N = {
   en: {
-    card_name: "Blood Pressure Card",
+    card_name: "Blood Pressure Monitor Card",
     card_description: "Blood pressure on the bands of the ESH, ESC or ACC/AHA guideline, with category, pulse, 7-day average and daily history.",
     default_title: "Blood pressure",
     systolic: "Systolic",
@@ -192,7 +192,7 @@ const BPC_I18N = {
     ed_hp_no_sensors: "Pick the systolic and diastolic sensors first: the helpers are built on them."
   },
   it: {
-    card_name: "Blood Pressure Card",
+    card_name: "Blood Pressure Monitor Card",
     card_description: "Pressione arteriosa sulle fasce della linea guida ESH, ESC o ACC/AHA, con categoria, battito, media di 7 giorni e storico giornaliero.",
     default_title: "Pressione arteriosa",
     systolic: "Sistolica",
@@ -1091,7 +1091,7 @@ function bpcTodayTemplate(source, last) {
 function bpcAutomationConfig(systolic, diastolic, last) {
   return {
     alias: BPC_HELPERS.automation.name,
-    description: "Created by the Blood Pressure Card. Records the date and time of every new blood pressure " +
+    description: "Created by the Blood Pressure Monitor Card. Records the date and time of every new blood pressure " +
       "measurement in " + last + ", which the daily sensors of the card use. Delete it together with the helpers " +
       "if you stop using them.",
     mode: "single",
@@ -1359,19 +1359,19 @@ class BloodPressureCardEditor extends HTMLElement {
 /* ------------------------------------------------------------------ */
 
 if (customElements.get(BPC_TAG)) {
-  console.warn("BLOOD-PRESSURE-CARD: another copy of the card is already loaded; remove the duplicate resource.");
+  console.warn("BLOOD-PRESSURE-MONITOR-CARD: another copy of the card is already loaded; remove the duplicate resource.");
 } else {
   customElements.define(BPC_TAG, BloodPressureCard);
   customElements.define(BPC_EDITOR_TAG, BloodPressureCardEditor);
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: BPC_TAG,
-    name: "Blood Pressure Card",
+    name: "Blood Pressure Monitor Card",
     description: "Blood pressure on the bands of the ESH, ESC or ACC/AHA guideline, with category, pulse, 7-day average and history.",
     preview: true,
     documentationURL: BPC_REPO_URL
   });
-  console.info("%c BLOOD-PRESSURE-CARD %c v" + BPC_VERSION + " ",
+  console.info("%c BLOOD-PRESSURE-MONITOR-CARD %c v" + BPC_VERSION + " ",
     "background:#e53935;color:#fff;border-radius:4px 0 0 4px;padding:2px 6px",
     "background:#444;color:#fff;border-radius:0 4px 4px 0;padding:2px 6px");
 }

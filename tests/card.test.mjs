@@ -8,7 +8,7 @@ import vm from "node:vm";
 
 process.env.TZ = "UTC";
 
-const src = readFileSync(new URL("../dist/blood-pressure-card.js", import.meta.url), "utf8");
+const src = readFileSync(new URL("../dist/blood-pressure-monitor-card.js", import.meta.url), "utf8");
 const ctx = {
   console: { info() {}, warn() {}, log() {} },
   HTMLElement: class {},
@@ -54,7 +54,7 @@ function instance() {
 
 test("the card registers itself in the card picker", () => {
   assert.equal(ctx.window.customCards.length, 1);
-  assert.equal(ctx.window.customCards[0].type, "blood-pressure-card");
+  assert.equal(ctx.window.customCards[0].type, "blood-pressure-monitor-card");
   assert.equal(ctx.window.customCards[0].preview, true);
 });
 
@@ -207,7 +207,7 @@ test("the editor writes a clean configuration", () => {
   const out = plain(api.bpcCleanConfig({ sys_entity: "sensor.s", dia_entity: "sensor.d", title: "", history_days: 60,
     show_history: false, show_average: false, guideline: "esc_2024" }));
   assert.deepEqual(out, { systolic_entity: "sensor.s", diastolic_entity: "sensor.d", show_history: false,
-    guideline: "esc_2024", type: "custom:blood-pressure-card" });
+    guideline: "esc_2024", type: "custom:blood-pressure-monitor-card" });
 });
 
 test("value changes ignore the baseline, restores and repeated values", () => {
@@ -398,7 +398,7 @@ test("state template of the today sensors", () => {
 test("automation that records the time of every measurement", () => {
   const a = plain(api.bpcAutomationConfig("sensor.s", "sensor.d", "input_datetime.d"));
   assert.equal(a.alias, "Blood pressure record measurement");
-  assert.match(a.description, /Blood Pressure Card/);
+  assert.match(a.description, /Blood Pressure Monitor Card/);
   assert.equal(a.mode, "single");
   assert.equal(a.max_exceeded, "silent");
   assert.deepEqual(a.trigger, [{ platform: "state", entity_id: ["sensor.s", "sensor.d"], not_to: ["unknown", "unavailable"] }]);
@@ -410,7 +410,7 @@ test("automation that records the time of every measurement", () => {
 
 test("create helpers: fresh install creates and links everything, English names in every language", async () => {
   const hass = helperHass({ lang: "it", suffix: "_2" });
-  const r = await api.bpcCreateHelpers(hass, { type: "custom:blood-pressure-card", title: "X" }, 0);
+  const r = await api.bpcCreateHelpers(hass, { type: "custom:blood-pressure-monitor-card", title: "X" }, 0);
   assert.equal(r.error, null);
   assert.equal(r.noSensors, false);
   assert.equal(r.created, 4);

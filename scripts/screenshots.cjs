@@ -8,7 +8,7 @@ const mdi = require("@mdi/js");
 const path = require("path");
 const fs = require("fs");
 const ROOT = path.join(__dirname, "..");
-const CARD = path.join(ROOT, "dist", "blood-pressure-card.js");
+const CARD = path.join(ROOT, "dist", "blood-pressure-monitor-card.js");
 const OUT = path.join(ROOT, "images");
 const ORIGIN = "http://ha.local";
 
@@ -93,8 +93,8 @@ function demo(lang, now) {
     await page.addScriptTag({ path: CARD });
     await page.evaluate((d) => {
       d.hass.callWS = async (msg) => (msg.type === "history/history_during_period" ? d.raw : d.stats);
-      const card = document.createElement("blood-pressure-card");
-      card.setConfig({ type: "custom:blood-pressure-card" });
+      const card = document.createElement("blood-pressure-monitor-card");
+      card.setConfig({ type: "custom:blood-pressure-monitor-card" });
       document.getElementById("host").appendChild(card);
       card.hass = d.hass;
       window.card = card;
