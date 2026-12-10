@@ -71,7 +71,8 @@ helper restano uguali.
 
 1. **HACS**: se propone la 2.0.0 come aggiornamento della card, installala. Altrimenti rimuovi la vecchia
    *Blood Pressure Card*, aggiungi `https://github.com/artech-lab/blood-pressure-monitor-card` come
-   repository personalizzato di tipo **Dashboard** e scaricala. **Installazione manuale**: copia il nuovo file in `/config/www/`, aggiorna l'URL della risorsa e cancella il vecchio file.
+   repository personalizzato di tipo **Dashboard** e scaricala. **Installazione manuale**: copia
+   il nuovo file in `/config/www/`, aggiorna l'URL della risorsa e cancella il vecchio file.
 2. **Risorse**: elimina `/hacsfiles/blood-pressure-card/blood-pressure-card.js` se è ancora presente, a meno
    che tu non usi l'altra card con quel nome.
 3. **Plance**: *Modifica → ⋮ → Editor di configurazione testuale* e cambia il `type` come sopra.
@@ -236,13 +237,9 @@ chiavi di `en`.
 
 ```bash
 npm test             # test unitari di ricerca, classificazione, storico, helper e traduzioni (Node 20+)
-npm install && npx playwright install chromium   # una volta, per i due comandi seguenti
+npm install && npx playwright install chromium   # una volta, per i test nel browser
 npm run test:e2e     # test nel browser con un Home Assistant simulato
-npm run screenshots  # rigenera le immagini in images/ con dati dimostrativi
 ```
-
-Il progetto include una guida [`CLAUDE.md`](CLAUDE.md) e i comandi per
-[Claude Code](https://claude.com/claude-code) (`/publish`, `/release`).
 
 ## Avvertenze
 

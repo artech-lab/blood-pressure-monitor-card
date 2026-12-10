@@ -221,13 +221,9 @@ any other language falls back to English. Contributions of new languages are wel
 
 ```bash
 npm test             # unit tests of discovery, classification, history, helpers and translations (Node 20+)
-npm install && npx playwright install chromium   # once, for the two commands below
+npm install && npx playwright install chromium   # once, for the browser tests
 npm run test:e2e     # browser tests with a simulated Home Assistant
-npm run screenshots  # regenerates the images in images/ with demo data
 ```
-
-The project includes a [`CLAUDE.md`](CLAUDE.md) guide and slash commands for
-[Claude Code](https://claude.com/claude-code) (`/publish`, `/release`).
 
 ## Disclaimer
 
