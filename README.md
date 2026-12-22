@@ -8,8 +8,8 @@
 **English** | [Italiano](README.it.md)
 
 A Home Assistant dashboard card for blood pressure monitors: the last reading on the bands of the
-**ESH 2023**, **ESC 2024** or **ACC/AHA 2025** guideline, its category, the pulse, a 7-day average and a
-daily history. Add it and it finds your monitor by itself (Withings, Omron, Health Connect, ESPHome or
+**ESH 2023**, **ESC 2024** or **ACC/AHA 2025** guideline, its category, a waveform that beats with your
+pulse and a history by day and by month. Add it and it finds your monitor by itself (Withings, Omron, Health Connect, ESPHome or
 any other integration): no helpers, no YAML, no restarts.
 
 <img src="https://raw.githubusercontent.com/artech-lab/blood-pressure-monitor-card/main/images/preview.png" alt="The card with demo data: English with the dark theme, Italian with the light theme" width="760">
@@ -23,17 +23,21 @@ any other integration): no helpers, no YAML, no restarts.
 - **Guideline bands**: systolic and diastolic on coloured bands with the thresholds of the chosen
   guideline, the category of each value and of the reading. When the two values fall in different
   categories, the higher one applies, as all three guidelines prescribe.
-- **Daily history** (7–365 days): one capsule per value from the lowest to the highest reading of the day,
-  coloured by the category of the daily mean; tooltip with min, average and max of each value.
+- **Waveform at the rhythm of the pulse**: its crest is at the height of the systolic value, its foot at the
+  height of the diastolic one. It is an [illustration](#the-waveform), not a measured trace.
+- **History as drops**: one drop per day over 7 or 30 days, or per month over the last year. The upper lobe is
+  the range of the systolic value, the lower lobe the range of the diastolic one, each in the colour of its
+  own category. Tap or drag to choose a day: the whole card shows its values.
+- **Classic layout**: the card of version 2 is still there, with all its options (`layout: classic`).
 - **Exact readings**: while the recorder keeps them (10 days by default) the history is built from the
   actual measurements; older days come from the long-term statistics. Values restored after a restart are
   not counted as measurements.
 - **Optional helpers in one click**: for an exact and permanent daily history, and the time of the last
   measurement in automations. See [Optional: helpers for history and automations](#optional-helpers-for-history-and-automations).
-- **Pulse**, **time of the last measurement** and an optional **7-day average**.
+- **Pulse**, **time of the last measurement** and **average of the period**.
 - **English and Italian**, following the language and date format of your Home Assistant profile.
-- **Native look**: theme colours, light and dark mode, sections layout, keyboard accessible, a visual editor
-  for every option.
+- **Native look**: theme colours, light and dark mode, sections layout, keyboard accessible, reduced motion, a
+  visual editor for every option.
 
 ## Requirements
 
@@ -62,6 +66,16 @@ any other integration): no helpers, no YAML, no restarts.
    **JavaScript module**.
 3. Reload the browser page.
 
+### Upgrading from 2.x
+
+Version 3.0.0 shows the new **wave** layout by default. No configuration has to change, but `history_days`,
+`show_average` and `show_reference` apply to the classic layout only. To keep the card as it was, add one line:
+
+```yaml
+type: custom:blood-pressure-monitor-card
+layout: classic
+```
+
 ### Upgrading from 1.x (Blood Pressure Card)
 
 Version 2.0.0 renamed the card, because another card in HACS has the old name. In your dashboards replace
@@ -76,8 +90,17 @@ In a dashboard: *Edit → Add card → Blood Pressure Monitor Card*. Nothing els
 type: custom:blood-pressure-monitor-card
 ```
 
-Tap the values or a band to open the sensor, the heart to open the pulse sensor. Hover or touch the
-history for the details of a day.
+Tap the values or a band to open the sensor, the heart to open the pulse sensor. In the history tap or drag to
+choose a day (a month in the year view), or use the arrow keys: numbers, waveform, colours, bands and pulse
+become those of that day, as the mean of its readings. A day without readings gives way to the previous one with
+readings. Choosing the last day, changing the period or a new measurement goes back to the last reading.
+
+### The waveform
+
+The waveform is a stylised illustration of a pressure pulse. Only three things come from your monitor: the height
+of the crest (systolic), the height of the foot (diastolic) and the rhythm (pulse). The shape is always the same:
+it is **not a recorded trace** and says nothing about your heart or arteries. It stands still without a pulse
+value, with `animate: false` and when the device asks for reduced motion.
 
 ## Configuration
 
@@ -91,10 +114,13 @@ Every option is optional and available in the visual editor.
 | `guideline` | `esh_2023` (`acc_aha_2025` if the country of Home Assistant is the United States) | `esh_2023`, `esc_2024` or `acc_aha_2025`. |
 | `title` | "Blood pressure" (localized) | Card title. |
 | `icon` | `mdi:heart-pulse` | Header icon. |
-| `history_days` | `60` | Days in the history chart (7–365). |
-| `show_history` | `true` | Daily history chart. |
-| `show_average` | `false` | 7-day average: mean of the daily means of the last 7 days. |
-| `show_reference` | `true` | Upper limit of the lowest category of the guideline. |
+| `layout` | `wave` | `wave` or `classic` (the card of version 2). |
+| `show_history` | `true` | History chart, in both layouts. |
+| `default_period` | `30` | **Wave only.** Period shown at the start: `7`, `30` or `365` (last 12 months). |
+| `animate` | `true` | **Wave only.** Movement of the waveform and of the heart. |
+| `history_days` | `60` | **Classic only.** Days in the history chart (7–365). |
+| `show_average` | `false` | **Classic only.** 7-day average: mean of the daily means of the last 7 days. |
+| `show_reference` | `true` | **Classic only.** Upper limit of the lowest category of the guideline. |
 | `last_entity` | – | `input_datetime` with the date and time of the last measurement ([helpers](#optional-helpers-for-history-and-automations)). |
 | `systolic_today_entity` | – | Sensor with today's systolic value, whose daily statistics feed the history ([helpers](#optional-helpers-for-history-and-automations)). |
 | `diastolic_today_entity` | – | Sensor with today's diastolic value, whose daily statistics feed the history ([helpers](#optional-helpers-for-history-and-automations)). |
@@ -156,6 +182,11 @@ its own, so a reading of 180/110 or more sits at the end of the red segment and 
   - on that first day, whose history can be partial: the helpers, then the readings, then the statistics;
   - before it: the helpers and, only for the days before the first helper day, the statistics of the
     monitor's sensors.
+- **Months** (year view): the range goes from the lowest to the highest *daily mean* of the month, so that one odd
+  reading does not distort the chart; the value of the month is the mean of the daily means.
+- **Average of the period**: mean of the daily means of the days with readings.
+- **Pulse of a past day**: mean of the pulse at its readings; for older days it comes from the daily statistics,
+  so it is approximate.
 - **Last measurement**: the time of the last reading in the recorder history, or the time stored in the
   `input_datetime` helper when it is more recent.
 

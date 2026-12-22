@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-22
+
+**The card has a new default layout, "wave".** Every existing configuration still works. To keep the card of
+version 2, with `history_days`, `show_average` and `show_reference`, add `layout: classic`.
+
+### Added
+
+- Layout **wave**: header in the colour of the category, large systolic and diastolic values, waveform, pulse,
+  bands and history.
+- Waveform at the rhythm of the pulse: the crest is at the height of the systolic value and the foot at the
+  height of the diastolic one. It is an illustration, not a measured trace. It stops with `animate: false`, with
+  reduced motion, in a hidden tab and outside the screen.
+- History as drops, without animations: the range of both values for each day, in the colours of their categories.
+- Periods: 7 days, 30 days and the last 12 months, with the average of the period. The year is read only when it
+  is shown.
+- Choice of a day (or month) by touch, mouse or keyboard: the whole card shows its values and its mean pulse.
+- Options `layout`, `default_period` and `animate`, also in the visual editor.
+
+### Changed
+
+- **Breaking**: the default layout is `wave`. `history_days`, `show_average` and `show_reference` apply only
+  with `layout: classic`, which is the card of version 2 unchanged; the wave layout ignores them without errors.
+- The visual editor groups the options of the classic layout in their own section.
+
 ## [2.0.0] - 2026-12-10
 
 **The card has a new name: Blood Pressure Card is now Blood Pressure Monitor Card
@@ -105,7 +129,8 @@ First public release.
 - Warning in the browser console when two copies of the card are loaded.
 - Unit tests, browser end-to-end tests, HACS validation and release workflows.
 
-[Unreleased]: https://github.com/artech-lab/blood-pressure-monitor-card/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/artech-lab/blood-pressure-monitor-card/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v3.0.0
 [2.0.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v2.0.0
 [1.2.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v1.2.0
 [1.1.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v1.1.0

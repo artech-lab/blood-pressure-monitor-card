@@ -6,9 +6,14 @@ pulse_entity: sensor.monitor_pulse          # default: found on the same device
 guideline: esh_2023        # esh_2023, esc_2024 or acc_aha_2025 (default: esh_2023, acc_aha_2025 in the US)
 title: Blood pressure      # default: "Blood pressure", localized
 icon: mdi:heart-pulse
-history_days: 30           # 7-365
-show_history: true
-show_average: true
+layout: wave               # wave or classic (the card of version 2)
+show_history: true         # both layouts
+# Wave layout only
+default_period: 30         # 7, 30 or 365 (last 12 months)
+animate: true              # movement of the waveform and of the heart
+# Classic layout only: ignored with layout: wave
+history_days: 60           # 7-365
+show_average: false
 show_reference: true
 # Optional helpers ("Create helpers" in the editor, or examples/packages/blood_pressure.yaml)
 last_entity: input_datetime.blood_pressure_last_measurement

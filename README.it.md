@@ -8,8 +8,8 @@
 [English](README.md) | **Italiano**
 
 Una card per le plance di Home Assistant dedicata ai misuratori di pressione: l'ultima misurazione sulle
-fasce della linea guida **ESH 2023**, **ESC 2024** o **ACC/AHA 2025**, la categoria, il battito, la media di
-7 giorni e lo storico giornaliero. Aggiungila e trova da sola il tuo misuratore (Withings, Omron, Health
+fasce della linea guida **ESH 2023**, **ESC 2024** o **ACC/AHA 2025**, la categoria, un'onda che
+batte a ritmo con il tuo battito e lo storico per giorno e per mese. Aggiungila e trova da sola il tuo misuratore (Withings, Omron, Health
 Connect, ESPHome o qualsiasi altra integrazione): niente helper, niente YAML, nessun riavvio.
 
 <img src="https://raw.githubusercontent.com/artech-lab/blood-pressure-monitor-card/main/images/light-it.png" alt="La card con dati dimostrativi, in italiano con il tema chiaro" width="440">
@@ -23,18 +23,21 @@ Connect, ESPHome o qualsiasi altra integrazione): niente helper, niente YAML, ne
 - **Fasce della linea guida**: sistolica e diastolica su fasce colorate con le soglie della linea guida
   scelta, la categoria di ciascun valore e della misurazione. Se i due valori cadono in categorie diverse
   vale la più alta, come prescrivono tutte e tre le linee guida.
-- **Storico giornaliero** (7–365 giorni): una capsula per valore dalla misurazione più bassa alla più alta
-  del giorno, colorata secondo la categoria della media del giorno; tooltip con minimo, media e massimo di ciascun
-  valore.
+- **Onda a ritmo con il battito**: la cresta è alla quota della massima, il piede a quella della minima. È
+  un'[illustrazione](#londa), non un tracciato misurato.
+- **Storico a gocce**: una goccia per giorno su 7 o 30 giorni, o per mese sull'ultimo anno. Il lobo alto è
+  l'intervallo della massima, quello basso l'intervallo della minima, ciascuno nel colore della propria
+  categoria. Tocca o trascina per scegliere un giorno: tutta la card ne mostra i valori.
+- **Layout classic**: la card della versione 2 c'è ancora, con tutte le sue opzioni (`layout: classic`).
 - **Misurazioni esatte**: finché il recorder le conserva (10 giorni di default) lo storico è costruito dalle
   misurazioni reali; i giorni più vecchi arrivano dalle statistiche a lungo termine. I valori ripristinati
   dopo un riavvio non contano come misurazioni.
 - **Helper facoltativi con un clic**: per uno storico giornaliero esatto e permanente e per avere l'ora
   dell'ultima misurazione nelle automazioni. Vedi [Facoltativo: helper per storico e automazioni](#facoltativo-helper-per-storico-e-automazioni).
-- **Battito**, **ora dell'ultima misurazione** e, a scelta, **media di 7 giorni**.
+- **Battito**, **ora dell'ultima misurazione** e **media del periodo**.
 - **Italiano e inglese**, secondo la lingua e il formato delle date del profilo di Home Assistant.
 - **Aspetto nativo**: colori del tema, modalità chiara e scura, layout a sezioni, accessibile da tastiera,
-  editor visuale per ogni opzione.
+  movimento ridotto, editor visuale per ogni opzione.
 
 ## Requisiti
 
@@ -63,6 +66,17 @@ Connect, ESPHome o qualsiasi altra integrazione): niente helper, niente YAML, ne
    **Modulo JavaScript**.
 3. Ricarica la pagina del browser.
 
+### Aggiornamento dalla 2.x
+
+La versione 3.0.0 mostra il nuovo layout **wave**. Non serve modificare nessuna configurazione, ma
+`history_days`, `show_average` e `show_reference` valgono solo per il layout classic. Per tenere la card
+com'era basta una riga:
+
+```yaml
+type: custom:blood-pressure-monitor-card
+layout: classic
+```
+
 ### Aggiornamento dalla 1.x (Blood Pressure Card)
 
 La versione 2.0.0 ha cambiato nome alla card, perché in HACS un'altra card ha quello vecchio. Nelle plance
@@ -86,8 +100,18 @@ In una plancia: *Modifica → Aggiungi scheda → Blood Pressure Monitor Card*. 
 type: custom:blood-pressure-monitor-card
 ```
 
-Tocca i valori o una fascia per aprire il sensore, il cuore per aprire il sensore del battito. Passa sopra
-lo storico (o toccalo) per i dettagli di un giorno.
+Tocca i valori o una fascia per aprire il sensore, il cuore per aprire il sensore del battito. Nello storico
+tocca o trascina per scegliere un giorno (un mese nella vista Anno), oppure usa le frecce della tastiera:
+numeri, onda, colori, fasce e battito diventano quelli di quel giorno, come media delle sue misurazioni. Un
+giorno senza misurazioni lascia il posto al precedente che ne ha. Scegliere l'ultimo giorno, cambiare periodo o
+una nuova misurazione riporta all'ultima misura.
+
+### L'onda
+
+L'onda è un'illustrazione stilizzata di un'onda di pressione. Dal misuratore arrivano solo tre cose: la quota
+della cresta (massima), la quota del piede (minima) e il ritmo (battito). La forma è sempre la stessa: **non è un
+tracciato registrato** e non dice nulla sul cuore o sulle arterie. Resta ferma se manca il battito, con
+`animate: false` e quando il dispositivo chiede di ridurre il movimento.
 
 ## Configurazione
 
@@ -101,10 +125,13 @@ Tutte le opzioni sono facoltative e disponibili nell'editor visuale.
 | `guideline` | `esh_2023` (`acc_aha_2025` se il paese di Home Assistant sono gli Stati Uniti) | `esh_2023`, `esc_2024` o `acc_aha_2025`. |
 | `title` | "Pressione arteriosa" (tradotto) | Titolo della card. |
 | `icon` | `mdi:heart-pulse` | Icona dell'intestazione. |
-| `history_days` | `60` | Giorni del grafico storico (7–365). |
-| `show_history` | `true` | Grafico dello storico giornaliero. |
-| `show_average` | `false` | Media 7 giorni: media delle medie giornaliere degli ultimi 7 giorni. |
-| `show_reference` | `true` | Limite superiore della categoria più bassa della linea guida. |
+| `layout` | `wave` | `wave` oppure `classic` (la card della versione 2). |
+| `show_history` | `true` | Grafico dello storico, in entrambi i layout. |
+| `default_period` | `30` | **Solo wave.** Periodo mostrato all'apertura: `7`, `30` o `365` (ultimi 12 mesi). |
+| `animate` | `true` | **Solo wave.** Movimento dell'onda e del cuore. |
+| `history_days` | `60` | **Solo classic.** Giorni del grafico storico (7–365). |
+| `show_average` | `false` | **Solo classic.** Media 7 giorni: media delle medie giornaliere degli ultimi 7 giorni. |
+| `show_reference` | `true` | **Solo classic.** Limite superiore della categoria più bassa della linea guida. |
 | `last_entity` | – | `input_datetime` con data e ora dell'ultima misurazione ([helper](#facoltativo-helper-per-storico-e-automazioni)). |
 | `systolic_today_entity` | – | Sensore con la sistolica di oggi, le cui statistiche giornaliere alimentano lo storico ([helper](#facoltativo-helper-per-storico-e-automazioni)). |
 | `diastolic_today_entity` | – | Sensore con la diastolica di oggi, le cui statistiche giornaliere alimentano lo storico ([helper](#facoltativo-helper-per-storico-e-automazioni)). |
@@ -170,6 +197,11 @@ proprio, quindi una misurazione di 180/110 o più si trova in fondo al segmento 
     statistiche;
   - prima: gli helper e, solo per i giorni precedenti al primo giorno degli helper, le statistiche dei
     sensori del misuratore.
+- **Mesi** (vista Anno): l'intervallo va dalla *media giornaliera* più bassa alla più alta del mese, così una
+  singola lettura anomala non deforma il grafico; il valore del mese è la media delle medie giornaliere.
+- **Media del periodo**: media delle medie giornaliere dei giorni con misurazioni.
+- **Battito di un giorno passato**: media del battito al momento delle misurazioni; per i giorni più vecchi
+  arriva dalle statistiche giornaliere, quindi è approssimato.
 - **Ultima misurazione**: l'ora dell'ultima misurazione nella cronologia del recorder, oppure l'ora salvata
   nell'helper `input_datetime` quando è più recente.
 
