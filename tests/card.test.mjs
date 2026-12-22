@@ -25,7 +25,8 @@ vm.runInContext(
   " bpcLang, bpcLocale, bpcT, bpcEsc, bpcNumber, bpcClassify, bpcDefaultGuideline, bpcDayKey, bpcRelative," +
   " bpcDiscover, bpcResolve, bpcChanges, bpcReadings, bpcDaysFromReadings, bpcDaysFromStatistics," +
   " bpcMergeDays, bpcAverage, bpcEditorSchema, bpcCleanConfig, BPC_HELPERS, BPC_HELPER_KEYS, BPC_NEVER," +
-  " bpcDaysFromHelpers, bpcHelperTime, bpcSlug, bpcTodayTemplate, bpcAutomationConfig, bpcCreateHelpers };",
+  " bpcPeriodAverage, bpcDaysWithPulse, bpcPeriodStart, bpcMonths, bpcSlots, bpcPickSlot, bpcWave, bpcDropPath," +
+  " BloodPressureCard, bpcDaysFromHelpers, bpcHelperTime, bpcSlug, bpcTodayTemplate, bpcAutomationConfig, bpcCreateHelpers };",
   ctx
 );
 const api = ctx.__api;
@@ -338,6 +339,133 @@ test("relative time", () => {
   assert.equal(api.bpcRelative({ language: "it" }, now - 5 * 60000, now), "5 min fa");
   assert.equal(api.bpcRelative({ language: "it" }, now - 3 * H, now), "3 h fa");
   assert.equal(api.bpcRelative({ language: "it" }, now - DAY, now), "1 g fa");
+});
+
+/* ---------- wave layout ---------- */
+
+const NOW = Date.UTC(2026, 2, 10, 12);
+const dayOf = (date, s, d, extra) => Object.assign({ date, systolic: s === null ? null : { min: s - 2, max: s + 2, mean: s },
+  diastolic: d === null ? null : { min: d - 2, max: d + 2, mean: d }, count: 1, pulse: null }, extra);
+
+test("options of the wave layout: defaults, invalid values, configurations of version 2", () => {
+  const hass = instance();
+  const pick = (cfg) => { const c = api.bpcResolve(cfg, hass); return [c.layout, c.default_period, c.animate]; };
+  assert.deepEqual(pick({}), ["wave", 30, true]);
+  assert.deepEqual(pick({ layout: "classic", default_period: "365", animate: false }), ["classic", 365, false]);
+  assert.deepEqual(pick({ layout: "nope", default_period: 12, animate: null }), ["wave", 30, true]);
+  const old = { type: "custom:blood-pressure-monitor-card", history_days: 90, show_average: true, show_reference: false, show_history: true };
+  const c = api.bpcResolve(old, hass);
+  assert.deepEqual([c.layout, c.history_days, c.show_average, c.show_reference], ["wave", 90, true, false]);
+  assert.deepEqual(plain(api.bpcCleanConfig(old)), { type: old.type, history_days: 90, show_average: true, show_reference: false });
+  assert.deepEqual(plain(api.bpcCleanConfig({ layout: "wave", default_period: "30", animate: true })), { type: old.type });
+  assert.deepEqual(plain(api.bpcCleanConfig({ layout: "classic", default_period: "7", animate: false })),
+    { type: old.type, layout: "classic", default_period: 7, animate: false });
+});
+
+test("drop path: finite numbers, one or two lobes, capsules when the lobes meet", () => {
+  const ok = (p) => { assert.ok(p.length > 0 && !/NaN|Infinity|undefined|null/.test(p), p); return p; };
+  const parts = (p) => (p.match(/M/g) || []).length;
+  for (const W of [22, 18, 9, 4]) {
+    const both = ok(api.bpcDropPath(50, 20, 40, 110, 125, W));
+    assert.equal(parts(both), 1);
+    assert.match(both, /C/, "joined by the thread");
+    const flat = ok(api.bpcDropPath(50, 30, 30, 110, 110, W));
+    assert.equal(parts(flat), 1);
+    for (const p of [api.bpcDropPath(50, 20, 90, 60, 125, W), api.bpcDropPath(50, 30, 30, 30, 30, W)]) {
+      assert.equal(parts(ok(p)), 2, "two capsules");
+      assert.doesNotMatch(p, /C/, "no thread");
+    }
+    for (const p of [api.bpcDropPath(50, 20, 40, null, null, W), api.bpcDropPath(50, null, null, 110, 125, W)]) {
+      assert.equal(parts(ok(p)), 1);
+      assert.doesNotMatch(p, /C/);
+    }
+  }
+  assert.equal(api.bpcDropPath(50, null, null, null, null, 9), "");
+});
+
+test("waveform: crest and foot at the heights of the two values, more beats on wide cards", () => {
+  let w = api.bpcWave(130, 80, 398);
+  assert.deepEqual([w.crest, w.foot], [58, 162]);
+  assert.match(w.path, /^M36 162\.0 C/);
+  assert.equal(w.path.match(/C/g).length, 5 * 4, "five beats of four curves");
+  for (const [s, d] of [[200, 120], [85, 50], [126, 81], [80, 90]]) {
+    w = api.bpcWave(s, d, 300);
+    assert.ok(w.crest >= 58 && w.foot <= 162 && w.crest <= w.foot, s + "/" + d);
+    assert.doesNotMatch(w.path, /NaN/);
+  }
+  assert.match(api.bpcWave(126, 81, 600).path, /^M-184 /);
+});
+
+test("months: always twelve, empty months, change of year, range of the daily means", () => {
+  const m = plain(api.bpcMonths([
+    dayOf("2025-03-31", 180, 110), // older than the twelve months
+    dayOf("2025-04-01", 150, 95),
+    dayOf("2025-12-31", 140, 90), dayOf("2026-01-01", 120, 80),
+    dayOf("2026-03-02", 120, 80, { count: 3, pulse: 60 }), dayOf("2026-03-03", 130, 86, { pulse: 70 }), dayOf("2026-03-04", 140, null)
+  ], NOW));
+  assert.equal(m.length, 12);
+  assert.deepEqual([m[0].date, m[8].date, m[9].date, m[11].date], ["2025-04", "2025-12", "2026-01", "2026-03"]);
+  assert.equal(m[0].systolic.mean, 150);
+  assert.deepEqual([m[8].systolic.mean, m[9].systolic.mean], [140, 120]);
+  assert.deepEqual(m[5], { date: "2025-09", days: 0, systolic: null, diastolic: null, pulse: null, count: null });
+  assert.deepEqual(m[11], { date: "2026-03", days: 3, systolic: { min: 120, max: 140, mean: 130 },
+    diastolic: { min: 80, max: 86, mean: 83 }, pulse: 65, count: 5 });
+  const mixed = api.bpcMonths([dayOf("2026-03-02", 120, 80), dayOf("2026-03-03", 120, 80, { count: null })], NOW);
+  assert.equal(mixed[11].count, null, "the number of readings only when every day is exact");
+  assert.equal(api.bpcMonths([], Date.UTC(2026, 2, 31, 12)).map((x) => x.date).join().includes("2026-02"), true, "no skipped month on the 31st");
+});
+
+test("places of a period: one per calendar day, empty days included", () => {
+  const days = [dayOf("2026-03-03", 1, 1), dayOf("2026-03-04", 120, 80), dayOf("2026-03-10", 130, 84)];
+  const s = plain(api.bpcSlots(days, 7, NOW));
+  assert.deepEqual(s.map((x) => x.date.slice(8)), ["04", "05", "06", "07", "08", "09", "10"]);
+  assert.deepEqual(s.map((x) => !!x.systolic), [true, false, false, false, false, false, true]);
+  assert.equal(api.bpcSlots(days, 30, NOW).length, 30);
+  assert.equal(api.bpcSlots(days, 30, NOW)[0].date, "2026-02-09");
+  assert.equal(api.bpcDayKey(api.bpcPeriodStart(365, NOW)), "2025-04-01");
+});
+
+test("an empty day selects the previous one with readings, then the next one", () => {
+  const D = dayOf("x", 120, 80), E = { systolic: null, diastolic: null };
+  const s = [E, D, E, E, D, E];
+  assert.equal(api.bpcPickSlot(s, 4, 0), 4);
+  assert.equal(api.bpcPickSlot(s, 3, 0), 1);
+  assert.equal(api.bpcPickSlot(s, 5, 0), 4);
+  assert.equal(api.bpcPickSlot(s, 0, 0), 1, "none before: the next one");
+  assert.equal(api.bpcPickSlot(s, 2, 1), 4, "the right arrow crosses empty days");
+  assert.equal(api.bpcPickSlot(s, 5, 1), 4, "none after: stays on the last one");
+  assert.equal(api.bpcPickSlot(s, 3, -1), 1);
+  assert.equal(api.bpcPickSlot([E, E], 1, 0), -1);
+  assert.equal(api.bpcPickSlot([], -1, 0), -1);
+});
+
+test("average of a period: mean of the daily means", () => {
+  const avg = plain(api.bpcPeriodAverage([dayOf("a", 120, 80), dayOf("b", 130, null), dayOf("c", 140, 90)]));
+  assert.deepEqual(avg, { systolic: 130, diastolic: 85 });
+  assert.equal(api.bpcPeriodAverage([]), null);
+  assert.equal(api.bpcPeriodAverage([dayOf("a", 120, null)]), null);
+});
+
+test("pulse of a day: state at its readings, statistics for the older days", () => {
+  const days = [{ date: "2026-03-01", source: "statistics" }, { date: "2026-03-10", source: "readings" }, { date: "2026-03-11", source: "readings" }];
+  const readings = [{ t: T0 }, { t: T0 + 5 * H }, { t: T0 + DAY }];
+  const rows = [{ s: "70", lu: (T0 - H) / 1000 }, { s: "60", lu: (T0 + 5000) / 1000 }, { s: "unavailable", lu: (T0 + 20 * H) / 1000 }];
+  const stats = [{ start: Date.UTC(2026, 2, 1), mean: 66 }, { start: Date.UTC(2026, 2, 11), mean: 99 }];
+  assert.deepEqual(plain(api.bpcDaysWithPulse(days, readings, rows, stats)).map((d) => d.pulse), [66, 60, null]);
+  assert.deepEqual(plain(api.bpcDaysWithPulse(days, readings, null, null)).map((d) => d.pulse), [null, null, null]);
+});
+
+test("bands of the three guidelines: segments, thresholds and reference lines", () => {
+  const card = new api.BloodPressureCard();
+  const want = { esh_2023: [5, 5, [140, 90]], esc_2024: [3, 3, [140, 90]], acc_aha_2025: [4, 3, [130, 80]] };
+  for (const [key, [s, d, limits]] of Object.entries(want)) {
+    const g = api.BPC_GUIDELINES[key], sc = card._scales(g);
+    const count = (scale) => (card._band(g, scale, "x").match(/class="seg/g) || []).length;
+    assert.deepEqual([count(sc.sys), count(sc.dia)], [s, d], key);
+    assert.deepEqual(plain(g.limits), limits, key);
+    const widths = [...card._band(g, sc.sys, "x").matchAll(/width:([\d.]+)%/g)].reduce((a, m) => a + Number(m[1]), 0);
+    assert.ok(Math.abs(widths - 100) < 0.1);
+  }
 });
 
 /* ---------- one-click helpers ---------- */

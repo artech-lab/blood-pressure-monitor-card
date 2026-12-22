@@ -37,6 +37,7 @@ window.makeHass = function (lang, opts) {
   add("sensor.arm_monitor_pulse", "bpm", 66, "heart_pulse");
   add("sensor.room_pressure", "hPa", 1013);
   // optional helpers: the "today" sensors and the time of the last measurement (3 hours ago)
+  if (opts.noPulse) delete states["sensor.arm_monitor_pulse"];
   if (opts.helpers) {
     add("sensor.blood_pressure_systolic_today", "mmHg", "unknown");
     add("sensor.blood_pressure_diastolic_today", "mmHg", "unknown");
@@ -60,6 +61,27 @@ window.makeHass = function (lang, opts) {
     "sensor.blood_pressure_systolic_today": [{ start: day(7), min: 141, max: 141, mean: 141 }, { start: day(5), min: 129, max: 135, mean: 132 }],
     "sensor.blood_pressure_diastolic_today": [{ start: day(7), min: 89, max: 89, mean: 89 }, { start: day(5), min: 80, max: 86, mean: 83 }]
   };
+  // a longer history: readings in the last 8 days (none 3 days ago, two of them 2 days ago), one day in three before
+  if (opts.rich) {
+    const S = "sensor.arm_monitor_systolic", D = "sensor.arm_monitor_diastolic", P = "sensor.arm_monitor_pulse";
+    raw[S] = [{ s: "100", lu: (day(8) - 60000) / 1000 }];
+    raw[D] = [{ s: "60", lu: (day(8) - 60000) / 1000 }];
+    raw[P] = [{ s: "50", lu: (day(8) - 60000) / 1000 }];
+    const push = (t, s, d, p) => { raw[S].push({ s: String(s), lu: t / 1000 }); raw[D].push({ s: String(d), lu: t / 1000 + 1 });
+      raw[P].push({ s: String(p), lu: t / 1000 + 2 }); };
+    for (let n = 8; n > 0; n--) {
+      if (n === 3) continue;
+      push(day(n) + 8 * H, 120 + n * 2, 76 + n, 60 + n);
+      if (n === 2) push(day(n) + 20 * H, 134, 88, 70);
+    }
+    push(now - 60000, opts.sys || 126, opts.dia || 81, 66);
+    stats[S] = []; stats[D] = []; stats[P] = [];
+    for (let n = 400; n > 8; n -= 3) {
+      stats[S].push({ start: day(n), min: 128, max: 144, mean: 136 });
+      stats[D].push({ start: day(n), min: 82, max: 92, mean: 87 });
+      stats[P].push({ start: day(n), min: 60, max: 80, mean: 71 });
+    }
+  }
   const registry = [];
   let flows = 0;
   const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
@@ -73,7 +95,8 @@ window.makeHass = function (lang, opts) {
       if (msg.type === "recorder/statistics_during_period") {
         log.statIds = msg.statistic_ids;
         const out = {};
-        for (const id of msg.statistic_ids) if (stats[id]) out[id] = stats[id];
+        log.starts = (log.starts || []).concat([msg.start_time]);
+        for (const id of msg.statistic_ids) if (stats[id]) out[id] = stats[id].filter((r) => r.start >= Date.parse(msg.start_time));
         return out;
       }
       if (msg.type === "config/entity_registry/list") return registry;
@@ -109,6 +132,9 @@ window.mountEditor = function (config, hass) {
   window.editor = ed;
   return ed;
 };
+window.mountClassic = function (config, hass) {
+  return window.mount(Object.assign({ layout: "classic" }, config), hass);
+};
 window.mount = function (config, hass) {
   const card = document.createElement("blood-pressure-monitor-card");
   card.setConfig(Object.assign({ type: "custom:blood-pressure-monitor-card" }, config));
@@ -134,8 +160,9 @@ const q = (sel) => page.evaluate((s) => {
 const hidden = (sel) => page.evaluate((s) => window.card.shadowRoot.querySelector(s).hidden, sel);
 const settle = () => page.waitForTimeout(150);
 
+// Sections 1-6: the classic layout, as in version 2.
 // 1. discovery and rendering without configuration
-await page.evaluate(() => window.mount({}, window.makeHass("en")));
+await page.evaluate(() => window.mountClassic({}, window.makeHass("en")));
 await settle();
 assert.equal(await q("#v_sys"), "126");
 assert.equal(await q("#v_dia"), "81");
@@ -161,7 +188,7 @@ const capsules = await page.evaluate(() => window.card._points.map((p) => p.x.so
 assert.deepEqual(capsules, ["statistics:-", "readings:1", "readings:1"]);
 assert.equal(await page.evaluate(() => window.card.shadowRoot.querySelectorAll("svg line[opacity='0.6']").length), 0,
   "statistics days at full opacity");
-await page.evaluate(() => window.mount({ show_average: true }, window.makeHass("en")));
+await page.evaluate(() => window.mountClassic({ show_average: true }, window.makeHass("en")));
 await settle();
 assert.equal(await hidden("#avg"), false);
 assert.equal(await q("#av"), "132/85", "mean of the two exact days (the statistics day is older than 7 days)");
@@ -184,7 +211,7 @@ console.log("ok - tooltip");
 // 3b. history with the "today" helpers: helper days before and on the start day of the raw history
 const TODAY = { systolic_today_entity: "sensor.blood_pressure_systolic_today",
   diastolic_today_entity: "sensor.blood_pressure_diastolic_today", last_entity: "input_datetime.blood_pressure_last_measurement" };
-await page.evaluate((cfg) => window.mount(cfg, window.makeHass("en", { helpers: true })), TODAY);
+await page.evaluate((cfg) => window.mountClassic(cfg, window.makeHass("en", { helpers: true })), TODAY);
 await settle();
 assert.deepEqual(await page.evaluate(() => window.__log.statIds), ["sensor.arm_monitor_systolic", "sensor.arm_monitor_diastolic",
   "sensor.blood_pressure_systolic_today", "sensor.blood_pressure_diastolic_today"]);
@@ -205,7 +232,7 @@ assert.match(tip1, /SYS min 141 . avg 141 . max 141/);
 assert.doesNotMatch(tip1, /reading|sensors|statistics/, "no source line in the tooltip");
 assert.match(await q("#hsub"), /measured just now$/, "the last reading in the history is more recent than the helper");
 // without raw history the time comes from the helper
-await page.evaluate((cfg) => window.mount(cfg, window.makeHass("it", { helpers: true, noRaw: true })), TODAY);
+await page.evaluate((cfg) => window.mountClassic(cfg, window.makeHass("it", { helpers: true, noRaw: true })), TODAY);
 await settle();
 assert.match(await q("#hsub"), /^linee guida ESC\/ESH . misura 3 h fa$/);
 assert.deepEqual(await page.evaluate(() => window.card._points.map((p) => p.x.source)), ["statistics", "helpers", "helpers"]);
@@ -232,7 +259,7 @@ assert.deepEqual(await page.evaluate(() => window.__log.more), ["sensor.arm_moni
 console.log("ok - more-info");
 
 // 5. Italian, ACC/AHA, options of the previous version, statistics only
-await page.evaluate(() => window.mount({ sys_entity: "sensor.arm_monitor_systolic", dia_entity: "sensor.arm_monitor_diastolic",
+await page.evaluate(() => window.mountClassic({ sys_entity: "sensor.arm_monitor_systolic", dia_entity: "sensor.arm_monitor_diastolic",
   guideline: "acc_aha_2025", title: "<b>Pressione</b>", show_reference: false },
   window.makeHass("it", { sys: 125, dia: 82, noRaw: true })));
 await settle();
@@ -246,7 +273,7 @@ assert.equal(await hidden("#avg"), true, "no day in the last week");
 console.log("ok - Italian, guideline, previous options");
 
 // 5b. ESH grade 3 (185/112): five segments, the marker at the end of the red one
-await page.evaluate(() => window.mount({ show_average: true }, window.makeHass("it", { sys: 185, dia: 112 })));
+await page.evaluate(() => window.mountClassic({ show_average: true }, window.makeHass("it", { sys: 185, dia: 112 })));
 await settle();
 assert.equal(await q("#chip"), "Ipertensione 3");
 assert.equal(await q("#rz_sys"), "Ipertensione 3");
@@ -274,7 +301,7 @@ assert.equal(g3.sys.left, 95);
 assert.match(g3.sys.chip, /blood-pressure-severe-color/);
 assert.match(g3.sys.color, /blood-pressure-severe-color/);
 // a value beyond the scale stays at its end
-await page.evaluate(() => window.mount({}, window.makeHass("en", { sys: 230, dia: 135 })));
+await page.evaluate(() => window.mountClassic({}, window.makeHass("en", { sys: 230, dia: 135 })));
 await settle();
 assert.deepEqual(await page.evaluate(() => [parseFloat(window.card.shadowRoot.getElementById("sys_mk").style.left),
   parseFloat(window.card.shadowRoot.getElementById("dia_mk").style.left)]), [100, 100]);
@@ -283,7 +310,7 @@ console.log("ok - ESH grade 3");
 
 // 5c. missing values: only the dashes, no waiting line
 await page.evaluate(() => { const h = window.makeHass("en"); h.states["sensor.arm_monitor_systolic"].state = "unknown";
-  h.states["sensor.arm_monitor_diastolic"].state = "unavailable"; window.mount({}, h); });
+  h.states["sensor.arm_monitor_diastolic"].state = "unavailable"; window.mountClassic({}, h); });
 await settle();
 assert.equal(await q("#v_sys"), "--");
 assert.equal(await q("#v_dia"), "--");
@@ -297,7 +324,7 @@ assert.deepEqual(await page.evaluate(() => window.__log.more), ["sensor.arm_moni
 console.log("ok - missing values and value row");
 
 // 6. no sensors
-await page.evaluate(() => { const h = window.makeHass("en"); h.states = {}; h.entities = {}; window.mount({}, h); });
+await page.evaluate(() => { const h = window.makeHass("en"); h.states = {}; h.entities = {}; window.mountClassic({}, h); });
 assert.equal(await q(".empty .t"), "No blood pressure sensors found");
 console.log("ok - empty state");
 
@@ -322,6 +349,7 @@ assert.equal(cfg.guideline, "esh_2023");
 assert.equal(cfg.out.systolic_entity, "sensor.arm_monitor_systolic");
 assert.deepEqual(cfg.shown, [60, false], "the editor shows the new defaults");
 assert.equal(cfg.out.history_days, 90);
+assert.ok(!("layout" in cfg.out) && !("default_period" in cfg.out) && !("animate" in cfg.out), "defaults are not written");
 assert.ok(!("sys_entity" in cfg.out) && !("title" in cfg.out) && !("show_history" in cfg.out) && !("show_average" in cfg.out));
 console.log("ok - editor");
 
@@ -373,6 +401,225 @@ assert.equal((await hp(".bpc-hp button")).hidden, true);
 assert.equal((await hp(".bpc-hp-s")).text, "Solo un amministratore pu\u00f2 creare gli helper.");
 assert.equal((await hp(".bpc-hp-t")).text, "Helper per storico e automazioni");
 console.log("ok - create helpers from the editor");
+
+// 9. wave layout, the default
+const $w = (fn, arg) => page.evaluate(fn, arg);
+const wave = async (config, lang, opts) => {
+  await $w(([c, l, o]) => { window.mount(c, window.makeHass(l, o)); }, [config || {}, lang || "en", Object.assign({ rich: true }, opts)]);
+  await settle();
+};
+const anims = () => $w(() => window.card.shadowRoot.getAnimations().map((a) => ({ name: a.animationName,
+  ms: a.effect.getTiming().duration, state: a.playState, start: a.startTime, at: a.currentTime })).sort((a, b) => (a.name < b.name ? -1 : 1)));
+const value = () => $w(() => { const r = window.card.shadowRoot.getElementById("range"); return r.getAttribute("aria-valuetext"); });
+const state = () => $w(() => { const r = window.card.shadowRoot, t = (id) => r.getElementById(id).textContent;
+  return { sys: t("v_sys"), dia: t("v_dia"), sub: t("hsub"), chip: t("chipt"), title: t("pt"), info: t("ps"),
+    bpm: r.getElementById("pulse").hidden ? null : t("pv"), dim: r.querySelectorAll(".drop.dim").length,
+    drops: r.querySelectorAll(".drop").length, wave: r.getElementById("wave").getAttribute("d") }; });
+// centre of a place of the chart, in page coordinates
+const place = (i) => $w((i) => { const c = window.card, r = c.shadowRoot.getElementById("plotw").getBoundingClientRect();
+  return [r.left + (i + 0.5) * (r.width - 30) / c._slots.length, r.top + 80]; }, i);
+const clickDay = async (i) => { await page.mouse.click(...await place(i)); };
+const longDate = (n, lang) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString(lang, { day: "numeric", month: "long" }); };
+
+await wave();
+let s = await state();
+assert.deepEqual([s.sys, s.dia, s.bpm, s.chip, s.sub, s.title, s.dim], ["126", "81", "66 bpm", "Normal", "just now", "Last 30 days", 0]);
+assert.match(s.info, /^Average \d+\/\d+ mmHg$/);
+assert.equal(await $w(() => window.card._slots.length), 30);
+assert.equal((await $w(() => window.__log.ws)).length, 2, "only the 30 days are read at the start");
+// waveform, dot and heart: same duration, same start
+let a = await anims();
+assert.deepEqual(a.map((x) => x.name), ["bpc-dot", "bpc-heart", "bpc-wave"]);
+for (const x of a) assert.ok(Math.abs(x.ms - 60000 / 66) < 0.1, x.name + " " + x.ms);
+assert.equal(new Set(a.map((x) => x.at)).size, 1, "in step");
+assert.ok(a.every((x) => x.state === "running"));
+// the moving dot stays on the line
+const gap = await $w(() => {
+  const r = window.card.shadowRoot, path = r.getElementById("wave"), dot = r.querySelector(".dotmv i"), svg = r.querySelector(".line");
+  let worst = 0;
+  for (let p = 0; p < 1; p += 0.05) {
+    r.getAnimations().forEach((x) => { x.pause(); x.currentTime = p * x.effect.getTiming().duration; });
+    const b = dot.getBoundingClientRect(), box = svg.getBoundingClientRect();
+    const x = b.left + b.width / 2 - box.left, y = b.top + b.height / 2 - box.top;
+    let lo = 0, hi = path.getTotalLength();
+    for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (path.getPointAtLength(m).x < x) lo = m; else hi = m; }
+    worst = Math.max(worst, Math.abs(path.getPointAtLength(lo).y - y));
+  }
+  return worst;
+});
+assert.ok(gap < 2.5, "distance of the dot from the line: " + gap);
+// drops: no animations, no transitions
+assert.equal(await $w(() => [...window.card.shadowRoot.querySelectorAll("#chart *")].every((e) => {
+  const c = getComputedStyle(e);
+  return e.getAnimations().length === 0 && c.animationName === "none" && (c.transitionDuration === "0s" || c.transitionProperty === "none");
+})), true);
+console.log("ok - wave: rendering and animations");
+
+// 10. periods; the year is read once
+await $w(() => window.card.shadowRoot.querySelector("[data-period='7']").click());
+assert.equal(await $w(() => window.card._slots.length), 7);
+assert.equal((await state()).title, "Last 7 days");
+assert.equal((await $w(() => window.__log.ws)).length, 2, "7 days come from the same data");
+await $w(() => window.card.shadowRoot.querySelector("[data-period='365']").click());
+await settle();
+s = await state();
+assert.deepEqual([s.title, s.drops], ["Last 12 months", 12]);
+assert.equal((await $w(() => window.__log.ws)).length, 4);
+await clickDay(5);
+s = await state();
+assert.match(s.title, /^[A-Z][a-z]+ \d{4}$/);
+assert.deepEqual([s.sys, s.dia, s.bpm, s.dim], ["136", "87", "71 bpm", 11]);
+assert.doesNotMatch(s.info, /reading/, "estimated days: no number of readings");
+for (const p of [30, 365]) await $w((p) => window.card.shadowRoot.querySelector("[data-period='" + p + "']").click(), p);
+await settle();
+assert.equal((await $w(() => window.__log.ws)).length, 4, "both results stay in memory");
+s = await state();
+assert.deepEqual([s.dim, s.sys, s.sub], [0, "126", "just now"], "a new period goes back to the last reading");
+await wave({ default_period: 365 }, "it");
+assert.equal((await state()).title, "Ultimi 12 mesi");
+assert.equal((await $w(() => window.__log.ws)).length, 2);
+console.log("ok - wave: periods");
+
+// 11. a day chosen with the mouse
+await wave({ default_period: 7 });
+const lastWave = (await state()).wave;
+await clickDay(4); // two readings: 124/78 and 134/88, pulse 62 and 70
+s = await state();
+assert.deepEqual([s.sys, s.dia, s.bpm, s.sub, s.title, s.dim], ["129", "83", "66 bpm", longDate(2, "en"), longDate(2, "en"), 5]);
+assert.match(s.info, /^124\u2013134 \/ 78\u201388 mmHg \u00b7 2 readings$/);
+assert.notEqual(s.wave, lastWave);
+assert.equal(await value(), longDate(2, "en") + ": 129 over 83, Normal");
+await clickDay(3); // no readings: the previous day
+s = await state();
+assert.deepEqual([s.sys, s.title], ["128", longDate(4, "en")]);
+assert.match(s.info, /1 reading$/);
+await page.mouse.move(...await place(1)); // drag
+await page.mouse.down();
+await page.mouse.move(...await place(5), { steps: 6 });
+await page.mouse.up();
+assert.equal((await state()).title, longDate(1, "en"));
+await clickDay(6);
+s = await state();
+assert.deepEqual([s.title, s.sys, s.dim], ["Last 7 days", "126", 0], "the last day is the last reading");
+console.log("ok - wave: day chosen with the mouse");
+
+// 12. keyboard: arrows cross the empty day
+await $w(() => { window.card.shadowRoot.getElementById("range").focus(); });
+await page.keyboard.press("ArrowLeft");
+assert.equal((await state()).title, longDate(1, "en"));
+await page.keyboard.press("ArrowLeft");
+await page.keyboard.press("ArrowLeft");
+assert.equal((await state()).title, longDate(4, "en"), "left: over the empty day");
+await page.keyboard.press("ArrowRight");
+assert.equal((await state()).title, longDate(2, "en"), "right: over the empty day");
+await page.keyboard.press("Home");
+assert.equal((await state()).title, longDate(6, "en"));
+await page.keyboard.press("End");
+assert.equal((await state()).title, "Last 7 days");
+await wave({ default_period: 7 }, "it");
+await clickDay(4);
+assert.equal(await value(), longDate(2, "it") + ": 129 su 83, Normale");
+// a new measurement goes back to the last reading and restarts the three animations together
+await $w(() => {
+  const h = Object.assign({}, window.card._hass);
+  h.states = Object.assign({}, h.states, { "sensor.arm_monitor_systolic": Object.assign({}, h.states["sensor.arm_monitor_systolic"], { state: "142" }) });
+  window.card.hass = h;
+});
+s = await state();
+assert.deepEqual([s.sys, s.title, s.chip, s.sub], ["142", "Ultimi 7 giorni", "Ipertensione 1", "adesso"]);
+await settle();
+a = await anims();
+assert.equal(a.length, 3);
+assert.equal(new Set(a.map((x) => x.at)).size, 1, "still in step after a new measurement");
+console.log("ok - wave: keyboard and new measurement");
+
+// 13. more-info from the numbers and the pulse
+await $w(() => { window.__log.more = []; const r = window.card.shadowRoot;
+  r.querySelector(".num[data-entity=sys]").click(); r.querySelector(".num[data-entity=dia]").click(); r.getElementById("pulse").click(); });
+assert.deepEqual(await $w(() => window.__log.more), ["sensor.arm_monitor_systolic", "sensor.arm_monitor_diastolic", "sensor.arm_monitor_pulse"]);
+await page.focus("blood-pressure-monitor-card .num");
+await page.keyboard.press("Enter");
+assert.equal((await $w(() => window.__log.more)).length, 4, "Enter opens it once");
+// 14. no pulse, animate: false, reduced motion, card not visible
+await wave({}, "en", { noPulse: true });
+assert.equal((await state()).bpm, null);
+assert.equal((await anims()).length, 0, "no pulse: the wave is still");
+assert.equal(await $w(() => window.card.shadowRoot.getElementById("clip").hasAttribute("hidden")), false);
+await wave({ animate: false });
+assert.equal((await anims()).length, 0);
+assert.equal((await state()).bpm, "66 bpm");
+await page.emulateMedia({ reducedMotion: "reduce" });
+await wave();
+assert.equal((await anims()).length, 0, "reduced motion");
+await page.emulateMedia({ reducedMotion: null });
+await wave();
+await $w(() => { document.getElementById("host").style.marginTop = "3000px"; });
+await settle();
+assert.ok((await anims()).every((x) => x.state === "paused"), "paused outside the screen");
+await $w(() => { document.getElementById("host").style.marginTop = ""; });
+await settle();
+a = await anims();
+assert.ok(a.length === 3 && a.every((x) => x.state === "running"));
+assert.equal(new Set(a.map((x) => x.at)).size, 1, "in step after the pause");
+await $w(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+assert.ok((await anims()).every((x) => x.state === "paused"), "paused in a hidden tab");
+await $w(() => { delete document.hidden; document.dispatchEvent(new Event("visibilitychange")); });
+console.log("ok - wave: more-info and still states");
+
+// 15. widths and extreme values, light and dark, both languages: nothing overlaps or overflows
+for (const [w, sys, dia, lang, theme] of [[218, 200, 120, "it", "light"], [300, 85, 50, "en", "dark"], [338, 200, 120, "en", "light"], [398, 126, 81, "it", "dark"]]) {
+  await $w(([w, light]) => { const h = document.getElementById("host"); h.style.width = w + "px";
+    h.style.cssText += light ? ";--primary-text-color:#212121;--secondary-text-color:#727272;--card-background-color:#fff" : ""; }, [w, theme === "light"]);
+  await wave({ guideline: w === 338 ? "acc_aha_2025" : "esh_2023" }, lang, { sys, dia });
+  const box = await $w(() => {
+    const r = window.card.shadowRoot, b = (q) => r.querySelector(q).getBoundingClientRect();
+    const small = [...r.querySelectorAll("ha-card *")].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) &&
+      e.localName !== "style" && parseFloat(getComputedStyle(e).fontSize) < 12).length;
+    const low = [...r.querySelectorAll("button")].filter((e) => e.offsetWidth && (e.offsetHeight < 40 || e.offsetWidth < 40)).length;
+    const drops = [...r.querySelectorAll(".drop path")].map((e) => e.getBoundingClientRect());
+    const ticks = [...r.querySelectorAll("#row_sys .tick")].filter((e) => e.style.visibility !== "hidden").map((e) => e.getBoundingClientRect());
+    const apart = (l) => l.every((x, i) => !i || x.left >= l[i - 1].right - 0.1);
+    return { numbers: b(".nums").right <= b(".clip").left, bpm: b(".num[data-entity=dia]").right <= b("#pulse").left,
+      over: r.querySelector("ha-card").scrollWidth - r.querySelector("ha-card").clientWidth, small, low, drops: apart(drops), ticks: apart(ticks) };
+  });
+  assert.deepEqual(box, { numbers: true, bpm: true, over: 0, small: 0, low: 0, drops: true, ticks: true }, w + " px " + sys + "/" + dia);
+  await $w(() => { document.getElementById("host").style.cssText = ""; });
+}
+// 16. two cards in the page: different gradient ids; nothing kept in the browser
+const ids = await $w(async () => {
+  const cards = [0, 1].map(() => { const c = document.createElement("blood-pressure-monitor-card"); c.setConfig({});
+    document.getElementById("host").appendChild(c); c.hass = window.makeHass("en", { rich: true }); return c; });
+  await new Promise((r) => setTimeout(r, 100));
+  return cards.map((c) => [...c.shadowRoot.querySelectorAll("linearGradient")].map((e) => e.id));
+});
+assert.ok(ids[0].length > 0 && ids[1].length > 0);
+assert.equal(ids[0].filter((x) => ids[1].includes(x)).length, 0);
+// layout changed while a history request is pending, no history section, no sensors
+await $w(() => { const h = window.makeHass("en", { rich: true }); const c = window.mount({}, h); c.setConfig({ layout: "classic" }); c.setConfig({ show_history: false }); });
+await settle();
+assert.equal(await hidden("#hist"), true);
+assert.equal(await q("#hsub"), "just now");
+await $w(() => { const h = window.makeHass("it"); h.states = {}; window.mount({}, h); });
+assert.equal(await q(".empty .t"), "Nessun sensore di pressione trovato");
+await $w(() => { const h = window.makeHass("en"); h.callWS = async () => { throw new Error("x"); }; window.mount({}, h); });
+await settle();
+assert.equal(await q("#chart"), "History not available");
+console.log("ok - wave: widths, instances, edge cases");
+
+// 17. touch: a tap chooses the day, the vertical scroll of the page stays free
+const phone = await browser.newContext({ hasTouch: true, viewport: { width: 460, height: 700 } });
+const touch = await phone.newPage();
+await touch.setContent(STUBS);
+await touch.addScriptTag({ path: CARD });
+await touch.evaluate(() => window.mount({ default_period: 7 }, window.makeHass("en", { rich: true })));
+await touch.waitForTimeout(150);
+const spot = await touch.evaluate(() => { const p = window.card.shadowRoot.getElementById("plotw"); p.scrollIntoView({ block: "center" });
+  const r = p.getBoundingClientRect(); return { x: r.left + 4.5 * (r.width - 30) / 7, y: r.top + 80, action: getComputedStyle(p).touchAction }; });
+assert.equal(spot.action, "pan-y");
+await touch.touchscreen.tap(spot.x, spot.y);
+assert.equal(await touch.evaluate(() => window.card.shadowRoot.getElementById("pt").textContent), longDate(2, "en"));
+await phone.close();
+console.log("ok - wave: touch");
 
 assert.deepEqual(errors, [], "no page errors");
 await browser.close();
