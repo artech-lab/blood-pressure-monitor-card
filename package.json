@@ -1,6 +1,6 @@
 {
   "name": "blood-pressure-monitor-card",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Home Assistant dashboard card for blood pressure monitors: guideline bands, category, pulse and history by day and by month.",
   "private": true,
   "license": "GPL-3.0-or-later",

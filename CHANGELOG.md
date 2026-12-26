@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-26
+
+### Changed
+
+- Wave layout, look only: the systolic and diastolic values use the same type as the weight of the Body Figure
+  Card; the waveform is less tall and the pulse button sits on the baseline of the diastolic value, so the card is
+  shorter; in the two bands the marker is smaller, without a ring, and the category has the colour of its zone.
+
 ## [3.0.0] - 2026-12-22
 
 **The card has a new default layout, "wave".** Every existing configuration still works. To keep the card of
@@ -129,7 +137,8 @@ First public release.
 - Warning in the browser console when two copies of the card are loaded.
 - Unit tests, browser end-to-end tests, HACS validation and release workflows.
 
-[Unreleased]: https://github.com/artech-lab/blood-pressure-monitor-card/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/artech-lab/blood-pressure-monitor-card/compare/v3.0.1...HEAD
+[3.0.1]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v3.0.1
 [3.0.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v3.0.0
 [2.0.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v2.0.0
 [1.2.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v1.2.0
