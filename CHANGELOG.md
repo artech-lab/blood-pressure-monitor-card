@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-26
+
 ### Added
 
 - German translation of the card and of the visual editor.
@@ -147,7 +149,8 @@ First public release.
 - Warning in the browser console when two copies of the card are loaded.
 - Unit tests, browser end-to-end tests, HACS validation and release workflows.
 
-[Unreleased]: https://github.com/artech-lab/blood-pressure-monitor-card/compare/v3.0.1...HEAD
+[Unreleased]: https://github.com/artech-lab/blood-pressure-monitor-card/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v3.1.0
 [3.0.1]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v3.0.1
 [3.0.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v3.0.0
 [2.0.0]: https://github.com/artech-lab/blood-pressure-monitor-card/releases/tag/v2.0.0

@@ -28,7 +28,7 @@
  * The source is UTF-8: only invisible characters are written as \u escapes.
  */
 
-const BPC_VERSION = "3.0.1";
+const BPC_VERSION = "3.1.0";
 const BPC_TAG = "blood-pressure-monitor-card";
 const BPC_EDITOR_TAG = BPC_TAG + "-editor";
 const BPC_REPO_URL = "https://github.com/artech-lab/blood-pressure-monitor-card";
