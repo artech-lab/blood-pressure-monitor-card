@@ -30,8 +30,8 @@ jobs:
           node-version: 24
       - name: Syntax check
         run: npm run check
-      - name: Source is plain ASCII
-        run: "! grep -nP '[^\\x00-\\x7F]' dist/blood-pressure-monitor-card.js"
+      - name: Source encoding (UTF-8, no BOM, LF, no invisible characters)
+        run: node tests/check-encoding.mjs dist/blood-pressure-monitor-card.js
       - name: Unit tests
         run: npm test
         env:

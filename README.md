@@ -35,7 +35,7 @@ any other integration): no helpers, no YAML, no restarts.
 - **Optional helpers in one click**: for an exact and permanent daily history, and the time of the last
   measurement in automations. See [Optional: helpers for history and automations](#optional-helpers-for-history-and-automations).
 - **Pulse**, **time of the last measurement** and **average of the period**.
-- **English and Italian**, following the language and date format of your Home Assistant profile.
+- **English, Italian and German**, following the language and date format of your Home Assistant profile.
 - **Native look**: theme colours, light and dark mode, sections layout, keyboard accessible, reduced motion, a
   visual editor for every option.
 
@@ -229,9 +229,11 @@ creates the same entities (replace the placeholder sensors with yours).
 
 ## Languages
 
-English and Italian, for the card and the visual editor. The language follows the Home Assistant profile;
-any other language falls back to English. Contributions of new languages are welcome: add a dictionary to
-`BPC_I18N` with the same keys as `en`.
+English, Italian and German, for the card and the visual editor. The language follows the Home Assistant
+profile; any other language falls back to English. To add one, copy the `en` block of `BPC_I18N` in
+[`dist/blood-pressure-monitor-card.js`](dist/blood-pressure-monitor-card.js), translate the strings (write
+accented letters and symbols as they are, no escapes needed: the file is UTF-8) and open a pull request: the
+unit tests check that every key and placeholder is present.
 
 ## Troubleshooting
 

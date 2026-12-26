@@ -566,8 +566,9 @@ assert.ok((await anims()).every((x) => x.state === "paused"), "paused in a hidde
 await $w(() => { delete document.hidden; document.dispatchEvent(new Event("visibilitychange")); });
 console.log("ok - wave: more-info and still states");
 
-// 15. widths and extreme values, light and dark, both languages: nothing overlaps or overflows
-for (const [w, sys, dia, lang, theme] of [[218, 200, 120, "it", "light"], [300, 85, 50, "en", "dark"], [338, 200, 120, "en", "light"], [398, 126, 81, "it", "dark"]]) {
+// 15. widths and extreme values, light and dark, every language: nothing overlaps or overflows
+for (const [w, sys, dia, lang, theme] of [[218, 200, 120, "it", "light"], [300, 85, 50, "en", "dark"], [338, 200, 120, "en", "light"], [398, 126, 81, "it", "dark"],
+  [218, 200, 120, "de", "dark"], [300, 185, 112, "de", "light"], [398, 126, 81, "de", "light"]]) {
   await $w(([w, light]) => { const h = document.getElementById("host"); h.style.width = w + "px";
     h.style.cssText += light ? ";--primary-text-color:#212121;--secondary-text-color:#727272;--card-background-color:#fff" : ""; }, [w, theme === "light"]);
   await wave({ guideline: w === 338 ? "acc_aha_2025" : "esh_2023" }, lang, { sys, dia });

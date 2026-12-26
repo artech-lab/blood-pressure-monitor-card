@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { checkEncoding } from "./check-encoding.mjs";
 
 process.env.TZ = "UTC";
 
@@ -59,13 +60,31 @@ test("the card registers itself in the card picker", () => {
   assert.equal(ctx.window.customCards[0].preview, true);
 });
 
-test("source file is plain ASCII", () => {
-  assert.ok(/^[\x00-\x7F]*$/.test(src));
+test("source file is clean UTF-8 (no BOM, LF, no invisible characters)", () => {
+  const file = new URL("../dist/blood-pressure-monitor-card.js", import.meta.url);
+  assert.deepEqual(checkEncoding(readFileSync(file)), []);
+});
+
+test("the encoding check rejects invisible, bidirectional and malformed text", () => {
+  assert.deepEqual(checkEncoding('const s = "Wähle 126 · 81 – ok";\n'), []);
+  const cases = [
+    ["bidi override", 'const s = "a\u202Eb";\n', "1:13 U+202E"],
+    ["zero-width space", 'x\n"a\u200Bb"\n', "2:3 U+200B"],
+    ["byte order mark", '\uFEFFconst s = 1;\n', "1:1 U+FEFF"],
+    ["no-break space", 'const\u00A0s = 1;\n', "1:6 U+00A0"],
+    ["CRLF", "const s = 1;\r\nconst t = 2;\n", "1:13 U+000D"],
+    ["control character", 'const s = "\u0007";\n', "1:12 U+0007"]
+  ];
+  for (const [name, text, where] of cases) {
+    const problems = checkEncoding(text);
+    assert.ok(problems.some((p) => p.startsWith(where)), name + ": " + JSON.stringify(problems));
+  }
+  assert.match(checkEncoding(Buffer.from([0x61, 0xc3, 0x28, 0x0a]))[0], /invalid UTF-8/);
 });
 
 test("every language has exactly the keys of the English dictionary", () => {
   const en = Object.keys(api.BPC_I18N.en).sort();
-  assert.ok(Object.keys(api.BPC_I18N).includes("it"));
+  assert.deepEqual(Object.keys(api.BPC_I18N).sort(), ["de", "en", "it"]);
   for (const lang of Object.keys(api.BPC_I18N)) {
     assert.deepEqual(Object.keys(api.BPC_I18N[lang]).sort(), en, "keys of '" + lang + "' differ from 'en'");
     for (const k of en) {
@@ -100,9 +119,11 @@ test("language follows Home Assistant, then the browser, then English", () => {
   assert.equal(api.bpcLang({ locale: { language: "it" } }), "it");
   assert.equal(api.bpcLang({ locale: { language: "it-IT" } }), "it");
   assert.equal(api.bpcLang({ language: "it_CH" }), "it");
-  assert.equal(api.bpcLang({ locale: { language: "de" } }), "en");
+  assert.equal(api.bpcLang({ locale: { language: "de-AT" } }), "de");
+  assert.equal(api.bpcLang({ locale: { language: "fr" } }), "en");
   assert.equal(api.bpcLang(null), "en");
   assert.equal(api.bpcLocale({ language: "it_CH" }), "it-CH");
+  assert.equal(api.bpcLocale(null), "en-US", "the browser when Home Assistant gives no language");
 });
 
 test("translation with placeholders and fallback", () => {
@@ -110,6 +131,8 @@ test("translation with placeholders and fallback", () => {
   assert.equal(api.bpcT("en", "reference", { label: "Optimal", sys: 120, dia: 80, source: "ESC" }), "Optimal: below 120/80 mmHg (ESC)");
   assert.equal(api.bpcT("it", "history", { n: 60 }), "Storico 60 giorni");
   assert.equal(api.bpcT("en", "history", { n: 60 }), "60-day history");
+  assert.equal(api.bpcT("de", "reference", { label: "Optimal", sys: 120, dia: 80, source: "ESC" }), "Optimal: unter 120/80 mmHg (ESC)");
+  assert.equal(api.bpcT("de", "c_elevated"), "Erhöht");
   assert.equal(api.bpcT("xx", "systolic"), "Systolic");
   assert.equal(api.bpcT("it", "no_such_key"), "no_such_key");
   assert.equal(api.bpcEsc('<b a="1">&\''), "&lt;b a=&quot;1&quot;&gt;&amp;&#39;");

@@ -25,14 +25,14 @@
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
- * The source is plain ASCII: non-ASCII characters are written as \u escapes.
+ * The source is UTF-8: only invisible characters are written as \u escapes.
  */
 
 const BPC_VERSION = "3.0.1";
 const BPC_TAG = "blood-pressure-monitor-card";
 const BPC_EDITOR_TAG = BPC_TAG + "-editor";
 const BPC_REPO_URL = "https://github.com/artech-lab/blood-pressure-monitor-card";
-const BPC_DOT = "\u00b7";
+const BPC_DOT = "·";
 const BPC_DAY = 86400000;
 const BPC_HOUR = 3600000;
 /* Monitors and cloud integrations update systolic and diastolic separately:
@@ -314,11 +314,101 @@ const BPC_I18N = {
     ed_hp_desc: "Facoltativi. Crea con un clic un helper data e ora, un'automazione che lo aggiorna a ogni nuova misurazione e due sensori \"di oggi\", e li collega alla card. I sensori hanno un valore solo nei giorni con misurazioni, quindi le loro statistiche a lungo termine conservano uno storico giornaliero esatto e permanente; data e ora sono disponibili anche alle automazioni.",
     ed_hp_button: "Crea helper",
     ed_hp_busy: "Creazione degli helper...",
-    ed_hp_done: "Fatto: {created} creati, {reused} gi\u00e0 presenti. Salva la card per mantenere i collegamenti.",
-    ed_hp_fail: "Non \u00e8 stato possibile creare tutti gli helper: {error}",
-    ed_hp_admin: "Solo un amministratore pu\u00f2 creare gli helper.",
+    ed_hp_done: "Fatto: {created} creati, {reused} già presenti. Salva la card per mantenere i collegamenti.",
+    ed_hp_fail: "Non è stato possibile creare tutti gli helper: {error}",
+    ed_hp_admin: "Solo un amministratore può creare gli helper.",
     ed_hp_linked: "{n} di {total} helper collegati",
     ed_hp_no_sensors: "Scegli prima i sensori di pressione sistolica e diastolica: gli helper si basano su di essi."
+  },
+  de: {
+    card_name: "Blood Pressure Monitor Card",
+    card_description: "Blutdruck auf den Bereichen der ESH-, ESC- oder ACC/AHA-Leitlinie, mit Kategorie, Puls und Verlauf nach Tag und Monat.",
+    default_title: "Blutdruck",
+    systolic: "Systolisch",
+    diastolic: "Diastolisch",
+    measured: "gemessen {when}",
+    measured_on: "gemessen am {date}",
+    now: "gerade eben",
+    no_sensors: "Keine Blutdrucksensoren gefunden",
+    no_sensors_hint: "Wähle im Karteneditor die Sensoren für den systolischen und den diastolischen Blutdruck (mmHg) deines Messgeräts aus.",
+    rel_min: "vor {n} Min.",
+    rel_hour: "vor {n} Std.",
+    rel_day: "vor {n} T.",
+    reference: "{label}: unter {sys}/{dia} mmHg ({source})",
+    average: "7-Tage-Mittel",
+    history: "{n}-Tage-Verlauf",
+    loading: "Wird geladen...",
+    no_history: "Keine Messungen in diesem Zeitraum",
+    history_error: "Verlauf nicht verfügbar",
+    min: "min",
+    mean: "Mittel",
+    max: "max",
+    wave_sys: "systolisch",
+    wave_dia: "diastolisch",
+    wave_sys_label: "Systolisch",
+    wave_dia_label: "Diastolisch",
+    period: "Zeitraum",
+    period_7: "Letzte 7 Tage",
+    period_30: "Letzte 30 Tage",
+    period_365: "Letzte 12 Monate",
+    period_short_7: "7 T",
+    period_short_30: "30 T",
+    period_short_365: "Jahr",
+    period_average: "Mittel {sys}/{dia} mmHg",
+    reading_one: "{n} Messung",
+    reading_many: "{n} Messungen",
+    choose_day: "Tag auswählen",
+    choose_month: "Monat auswählen",
+    day_value: "{date}: {sys} zu {dia}, {category}",
+    g_esh_2023: "ESC/ESH-Leitlinien",
+    g_esc_2024: "ESC-Leitlinie 2024",
+    g_acc_aha_2025: "ACC/AHA-Leitlinie 2025",
+    s_esh_2023: "ESC",
+    s_esc_2024: "ESC 2024",
+    s_acc_aha_2025: "ACC/AHA 2025",
+    c_optimal: "Optimal",
+    c_normal: "Normal",
+    c_high_normal: "Hochnormal",
+    c_grade_1_hypertension: "Hypertonie 1",
+    c_grade_2_hypertension: "Hypertonie 2",
+    c_grade_3_hypertension: "Hypertonie 3",
+    c_non_elevated: "Nicht erhöht",
+    c_elevated: "Erhöht",
+    c_hypertension: "Hypertonie",
+    c_stage_1_hypertension: "Stadium 1",
+    c_stage_2_hypertension: "Stadium 2",
+    ed_systolic_entity: "Sensor für den systolischen Blutdruck (optional, wird automatisch gefunden)",
+    ed_diastolic_entity: "Sensor für den diastolischen Blutdruck (optional, wird automatisch gefunden)",
+    ed_pulse_entity: "Pulssensor (optional, wird automatisch gefunden)",
+    ed_guideline: "Leitlinie für die Einstufung",
+    ed_esh_2023: "ESH 2023 (Europa): optimal ... Hypertonie Grad 3",
+    ed_esc_2024: "ESC 2024 (Europa): nicht erhöht, erhöht, Hypertonie",
+    ed_acc_aha_2025: "ACC/AHA 2025 (USA): normal ... Hypertonie Stadium 2",
+    ed_layout: "Layout",
+    ed_layout_wave: "Wave: Welle im Rhythmus des Pulses, Verlauf nach Tag und Monat",
+    ed_layout_classic: "Classic: die Karte der Version 2",
+    ed_default_period: "Beim Öffnen angezeigter Zeitraum (nur Layout Wave)",
+    ed_animate: "Welle und Herz animieren (nur Layout Wave)",
+    ed_classic: "Optionen nur für das Layout Classic",
+    ed_title: "Titel",
+    ed_icon: "Symbol",
+    ed_history_days: "Tage im Verlauf",
+    ed_show_history: "Verlauf anzeigen",
+    ed_show_average: "7-Tage-Mittel anzeigen",
+    ed_show_reference: "Referenz der Leitlinie anzeigen",
+    ed_helpers: "Helfer für Verlauf und Automatisierungen",
+    ed_last_entity: "Datum und Uhrzeit der letzten Messung (input_datetime)",
+    ed_systolic_today_entity: "Systolisch heute (Sensor mit Tagesstatistik)",
+    ed_diastolic_today_entity: "Diastolisch heute (Sensor mit Tagesstatistik)",
+    ed_hp_title: "Helfer für Verlauf und Automatisierungen",
+    ed_hp_desc: "Optional. Erstellt mit einem Klick einen Helfer für Datum und Uhrzeit, eine Automatisierung, die ihn bei jeder neuen Messung setzt, und zwei Sensoren für den heutigen Tag und verknüpft sie mit der Karte. Die Sensoren haben nur an Tagen mit Messungen einen Wert, daher bewahrt ihre Langzeitstatistik einen genauen und dauerhaften Tagesverlauf; Datum und Uhrzeit stehen auch Automatisierungen zur Verfügung.",
+    ed_hp_button: "Helfer erstellen",
+    ed_hp_busy: "Helfer werden erstellt...",
+    ed_hp_done: "Fertig: {created} erstellt, {reused} bereits vorhanden. Speichere die Karte, um die Verknüpfungen zu behalten.",
+    ed_hp_fail: "Es konnten nicht alle Helfer erstellt werden: {error}",
+    ed_hp_admin: "Nur ein Administrator kann Helfer erstellen.",
+    ed_hp_linked: "{n} von {total} Helfern verknüpft",
+    ed_hp_no_sensors: "Wähle zuerst die Sensoren für den systolischen und den diastolischen Blutdruck aus: Die Helfer bauen darauf auf."
   }
 };
 
@@ -334,7 +424,9 @@ function bpcLang(hass) {
 }
 
 function bpcLocale(hass) {
-  return String((hass && ((hass.locale && hass.locale.language) || hass.language)) || "en").replace("_", "-");
+  const l = (hass && ((hass.locale && hass.locale.language) || hass.language)) ||
+    (typeof navigator !== "undefined" && navigator.language) || "en";
+  return String(l).replace("_", "-");
 }
 
 function bpcT(lang, key, vars) {
@@ -1605,7 +1697,7 @@ class BloodPressureCard extends HTMLElement {
     }
     const avg = data ? bpcPeriodAverage(data.days.filter((d) => d.date >= from)) : null;
     const span = (b) => (!b ? "--" : Math.round(b.min) === Math.round(b.max) ? Math.round(b.min)
-      : Math.round(b.min) + "\u2013" + Math.round(b.max));
+      : Math.round(b.min) + "–" + Math.round(b.max));
     $("pt").textContent = day ? dateText(day) : bpcT(lang, "period_" + period);
     $("ps").textContent = day
       ? span(day.systolic) + " / " + span(day.diastolic) + " mmHg" +

@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- German translation of the card and of the visual editor.
+
+### Changed
+
+- The card source is now UTF-8: translations no longer need `\uXXXX` escapes. CI checks the encoding and
+  rejects invisible or bidirectional control characters.
+- When Home Assistant gives no language, dates follow the browser, like the texts already did.
+
 ## [3.0.1] - 2026-12-26
 
 ### Changed

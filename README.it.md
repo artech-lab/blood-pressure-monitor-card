@@ -35,7 +35,7 @@ Connect, ESPHome o qualsiasi altra integrazione): niente helper, niente YAML, ne
 - **Helper facoltativi con un clic**: per uno storico giornaliero esatto e permanente e per avere l'ora
   dell'ultima misurazione nelle automazioni. Vedi [Facoltativo: helper per storico e automazioni](#facoltativo-helper-per-storico-e-automazioni).
 - **Battito**, **ora dell'ultima misurazione** e **media del periodo**.
-- **Italiano e inglese**, secondo la lingua e il formato delle date del profilo di Home Assistant.
+- **Italiano, inglese e tedesco**, secondo la lingua e il formato delle date del profilo di Home Assistant.
 - **Aspetto nativo**: colori del tema, modalità chiara e scura, layout a sezioni, accessibile da tastiera,
   movimento ridotto, editor visuale per ogni opzione.
 
@@ -244,9 +244,11 @@ crea le stesse entità (sostituisci i sensori segnaposto con i tuoi).
 
 ## Lingue
 
-Italiano e inglese, per la card e l'editor visuale. La lingua segue il profilo di Home Assistant; le altre
-lingue ricadono sull'inglese. Nuove lingue sono benvenute: aggiungi un dizionario a `BPC_I18N` con le stesse
-chiavi di `en`.
+Italiano, inglese e tedesco, per la card e l'editor visuale. La lingua segue il profilo di Home Assistant; le
+altre lingue ricadono sull'inglese. Per aggiungerne una copia il blocco `en` di `BPC_I18N` in
+[`dist/blood-pressure-monitor-card.js`](dist/blood-pressure-monitor-card.js), traduci i testi (scrivi lettere
+accentate e simboli così come sono, senza escape: il file è in UTF-8) e apri una pull request: i test unitari
+controllano che ci siano tutte le chiavi e i segnaposto.
 
 ## Risoluzione dei problemi
 
