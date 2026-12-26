@@ -385,12 +385,12 @@ test("drop path: finite numbers, one or two lobes, capsules when the lobes meet"
 
 test("waveform: crest and foot at the heights of the two values, more beats on wide cards", () => {
   let w = api.bpcWave(130, 80, 398);
-  assert.deepEqual([w.crest, w.foot], [58, 162]);
-  assert.match(w.path, /^M36 162\.0 C/);
+  assert.deepEqual([w.crest, w.foot], [10, 58]);
+  assert.match(w.path, /^M36 58\.0 C/);
   assert.equal(w.path.match(/C/g).length, 5 * 4, "five beats of four curves");
   for (const [s, d] of [[200, 120], [85, 50], [126, 81], [80, 90]]) {
     w = api.bpcWave(s, d, 300);
-    assert.ok(w.crest >= 58 && w.foot <= 162 && w.crest <= w.foot, s + "/" + d);
+    assert.ok(w.crest >= 10 && w.foot <= 58 && w.crest <= w.foot, s + "/" + d);
     assert.doesNotMatch(w.path, /NaN/);
   }
   assert.match(api.bpcWave(126, 81, 600).path, /^M-184 /);

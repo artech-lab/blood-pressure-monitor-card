@@ -28,7 +28,7 @@
  * The source is plain ASCII: non-ASCII characters are written as \u escapes.
  */
 
-const BPC_VERSION = "3.0.0";
+const BPC_VERSION = "3.0.1";
 const BPC_TAG = "blood-pressure-monitor-card";
 const BPC_EDITOR_TAG = BPC_TAG + "-editor";
 const BPC_REPO_URL = "https://github.com/artech-lab/blood-pressure-monitor-card";
@@ -735,8 +735,8 @@ function bpcPickSlot(slots, i, dir) {
 
 /* The waveform is an illustration, not a measured trace: its crest is at the height of
    the systolic value and its foot at the height of the diastolic one. Reference area:
-   398 x 216 px; wider cards get more beats on the left. */
-const BPC_WAVE = { width: 398, height: 216, start: 36, beat: 110, beats: 5, top: 58, span: 104 };
+   398 x 142 px; wider cards get more beats on the left. */
+const BPC_WAVE = { width: 398, height: 142, start: 36, beat: 110, beats: 5, top: 10, span: 48 };
 
 /* One beat: x = start, w = width, a = y of the crest, b = y of the foot. */
 function bpcBeatPath(x, w, a, b) {
@@ -909,18 +909,18 @@ button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}
 .hsub{font-size:13px;line-height:1.35;min-height:1.35em;color:var(--secondary-text-color)}
 .chip{display:inline-flex;align-items:center;gap:7px;border-radius:14px;padding:5px 12px 5px 10px;font-size:13px;font-weight:600;line-height:1.35;white-space:nowrap;background:color-mix(in srgb, var(--bpc-c) 20%, transparent)}
 .chip i{width:9px;height:9px;border-radius:50%;background:var(--bpc-c)}
-.stage{position:relative;height:216px;margin-top:4px}
-.nums{position:absolute;left:0;top:0;height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.stage{position:relative;height:142px;margin-top:12px}
+.nums{position:absolute;left:0;top:0;height:100%;display:flex;flex-direction:column;gap:12px}
 .num{display:block;border-radius:8px}
-.num .v{display:block;font-size:52px;font-weight:700;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.num .v{display:block;font-family:var(--ha-font-family-body, Roboto, sans-serif);font-size:42px;font-weight:400;line-height:48px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .num .l{display:block;font-size:12px;line-height:1.4;color:var(--secondary-text-color);white-space:nowrap}
 .clip{position:absolute;left:112px;right:33px;top:0;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 72px);mask-image:linear-gradient(to right,transparent,#000 72px)}
-.line{position:absolute;right:-33px;top:0;width:398px;height:216px;overflow:visible}
+.line{position:absolute;right:-33px;top:0;width:398px;height:142px;overflow:visible}
 .line path{fill:none;stroke:var(--bpc-c);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
 .dotbox{position:absolute;right:32px;width:0}
 .dotmv{position:absolute;left:0;top:0;width:0;height:100%}
 .dotmv i{position:absolute;left:-7px;bottom:-7px;width:14px;height:14px;border-radius:50%;box-sizing:border-box;background:var(--bpc-c);border:2px solid var(--ha-card-background,var(--card-background-color,#1c1c1c))}
-.bpm{position:absolute;right:0;bottom:0;height:44px;padding:0 14px 0 12px;display:flex;align-items:center;gap:8px;border-radius:22px;font-size:15px;font-weight:600;white-space:nowrap;background:color-mix(in srgb, var(--primary-text-color) 8%, transparent)}
+.bpm{position:absolute;right:0;top:71px;height:44px;padding:0 14px 0 12px;display:flex;align-items:center;gap:8px;border-radius:22px;font-size:15px;font-weight:600;white-space:nowrap;background:color-mix(in srgb, var(--primary-text-color) 8%, transparent)}
 .heart{display:flex;color:var(--red-color,#f44336)}
 .heart ha-icon{--mdc-icon-size:20px}
 .run .line{animation:bpc-wave var(--bpc-t) linear infinite}
@@ -932,14 +932,14 @@ button:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}
 @keyframes bpc-heart{0%{transform:scale(1)}17%{transform:scale(1.2)}45%{transform:scale(1)}100%{transform:scale(1)}}
 @keyframes bpc-dot{0%{transform:translateY(0%)}3%{transform:translateY(-8.6%)}5%{transform:translateY(-23.5%)}7%{transform:translateY(-42.5%)}9%{transform:translateY(-61.9%)}11%{transform:translateY(-79.0%)}13%{transform:translateY(-91.0%)}15%{transform:translateY(-97.7%)}17%{transform:translateY(-100.0%)}20%{transform:translateY(-98.4%)}23%{transform:translateY(-93.3%)}26%{transform:translateY(-84.5%)}29%{transform:translateY(-73.6%)}32%{transform:translateY(-62.6%)}35%{transform:translateY(-53.3%)}38%{transform:translateY(-47.4%)}41%{transform:translateY(-45.0%)}44%{transform:translateY(-45.9%)}47%{transform:translateY(-49.6%)}50%{transform:translateY(-52.2%)}54%{transform:translateY(-52.0%)}60%{transform:translateY(-47.1%)}66%{transform:translateY(-38.8%)}72%{transform:translateY(-28.5%)}78%{transform:translateY(-18.3%)}84%{transform:translateY(-10.1%)}90%{transform:translateY(-4.0%)}95%{transform:translateY(-0.9%)}100%{transform:translateY(0%)}}
 .row{margin-top:14px;cursor:pointer}
-.rowhead{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13px;line-height:1.35}
+.rowhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13px;line-height:1.35}
 .rlab{color:var(--secondary-text-color)}
-.rzone{font-weight:600}
+.rzone{font-size:11.5px;font-weight:700}
 .bandwrap{position:relative;padding-bottom:20px}
 .band{position:relative;display:flex;height:10px}
 .seg{height:100%}
 .seg.first{border-radius:5px 0 0 5px}.seg.last{border-radius:0 5px 5px 0}.seg.first.last{border-radius:5px}
-.marker{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:3px solid var(--ha-card-background,var(--card-background-color,#1c1c1c));box-shadow:0 0 0 1px color-mix(in srgb, var(--primary-text-color) 30%, transparent);transform:translateX(-9px)}
+.marker{position:absolute;top:-3px;width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:2.5px solid var(--ha-card-background,var(--card-background-color,#1c1c1c));transform:translateX(-8px)}
 .tick{position:absolute;top:0;transform:translateX(-50%);font-size:12px;line-height:14px;color:var(--secondary-text-color)}
 .ticks{position:absolute;left:0;right:0;top:16px}
 .hist{margin-top:16px;padding-top:14px;border-top:1px solid var(--divider-color)}
@@ -1590,6 +1590,7 @@ class BloodPressureCard extends HTMLElement {
       const mk = $(k + "_mk"), zone = v === null ? 0 : bpcLevel(v, bounds);
       $("v_" + k).textContent = v === null ? "--" : v;
       $("rz_" + k).textContent = v === null ? "" : bpcT(lang, "c_" + g.categories[zone]);
+      $("rz_" + k).style.color = v === null ? "" : bpcColor(zone, n);
       mk.hidden = v === null;
       if (v === null) continue;
       mk.style.left = Math.max(0, Math.min(100, (v - sc[k].min) / (sc[k].max - sc[k].min) * 100)) + "%";

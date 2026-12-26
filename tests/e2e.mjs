@@ -573,8 +573,9 @@ for (const [w, sys, dia, lang, theme] of [[218, 200, 120, "it", "light"], [300, 
   await wave({ guideline: w === 338 ? "acc_aha_2025" : "esh_2023" }, lang, { sys, dia });
   const box = await $w(() => {
     const r = window.card.shadowRoot, b = (q) => r.querySelector(q).getBoundingClientRect();
+    // .rzone is 11.5 px on purpose, like the category of the Body Figure Card
     const small = [...r.querySelectorAll("ha-card *")].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) &&
-      e.localName !== "style" && parseFloat(getComputedStyle(e).fontSize) < 12).length;
+      e.localName !== "style" && !e.matches(".rzone") && parseFloat(getComputedStyle(e).fontSize) < 12).length;
     const low = [...r.querySelectorAll("button")].filter((e) => e.offsetWidth && (e.offsetHeight < 40 || e.offsetWidth < 40)).length;
     const drops = [...r.querySelectorAll(".drop path")].map((e) => e.getBoundingClientRect());
     const ticks = [...r.querySelectorAll("#row_sys .tick")].filter((e) => e.style.visibility !== "hidden").map((e) => e.getBoundingClientRect());
@@ -583,6 +584,25 @@ for (const [w, sys, dia, lang, theme] of [[218, 200, 120, "it", "light"], [300, 
       over: r.querySelector("ha-card").scrollWidth - r.querySelector("ha-card").clientWidth, small, low, drops: apart(drops), ticks: apart(ticks) };
   });
   assert.deepEqual(box, { numbers: true, bpm: true, over: 0, small: 0, low: 0, drops: true, ticks: true }, w + " px " + sys + "/" + dia);
+  const stage = await $w(() => {
+    const r = window.card.shadowRoot, b = (q) => r.querySelector(q).getBoundingClientRect();
+    // the bottom of an empty inline-block sits on the baseline of the digits
+    const probe = document.createElement("span");
+    probe.style.cssText = "display:inline-block;width:0;height:0";
+    r.getElementById("v_dia").appendChild(probe);
+    const baseline = probe.getBoundingClientRect().bottom;
+    probe.remove();
+    return { baseline: b("#pulse").bottom - baseline, gap: b("#pulse").top - b("#wave").bottom };
+  });
+  assert.ok(Math.abs(stage.baseline) <= 1.5, w + " px: pulse on the baseline of the diastolic value, off by " + stage.baseline);
+  assert.ok(stage.gap >= 4, w + " px: waveform above the pulse, gap " + stage.gap);
+  for (const k of ["sys", "dia"]) {
+    const bar = await $w((k) => {
+      const r = window.card.shadowRoot, z = getComputedStyle(r.getElementById("rz_" + k)), m = getComputedStyle(r.getElementById(k + "_mk"));
+      return { sameColor: z.color === m.backgroundColor, size: z.fontSize, weight: z.fontWeight, marker: m.width, shadow: m.boxShadow };
+    }, k);
+    assert.deepEqual(bar, { sameColor: true, size: "11.5px", weight: "700", marker: "16px", shadow: "none" }, w + " px " + k);
+  }
   await $w(() => { document.getElementById("host").style.cssText = ""; });
 }
 // 16. two cards in the page: different gradient ids; nothing kept in the browser
